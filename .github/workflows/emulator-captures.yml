@@ -1,0 +1,71 @@
+name: APK instalado + capturas automáticas
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_level:
+        description: 'Nivel de API del emulador'
+        default: '36'
+      perfil:
+        description: 'Perfil de pantalla'
+        default: 'pixel_6'
+
+permissions:
+  contents: read
+
+jobs:
+  capturar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar que el runner expone KVM
+        run: |
+          if [ ! -e /dev/kvm ]; then
+            echo "::error::Este runner no expone /dev/kvm; el emulador no puede arrancar."
+            exit 1
+          fi
+          ls -l /dev/kvm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+
+      - name: Compilar el APK x86_64
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Permitir al usuario del runner usar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulador, instalación y capturas
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api_level }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ inputs.perfil }}
+          disable-animations: true
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+            -camera-back none -camera-front none
+          script: bash scripts/ci/capturar.sh
+
+      - name: Guardar capturas e inventario
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-kisara
+          path: capturas/
+          retention-days: 30
