@@ -33,7 +33,13 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
+      # El runner ubuntu-latest ya trae el SDK en ANDROID_SDK_ROOT.
+      # android-actions/setup-android@v3 falla aqui con 'sdkmanager exit code 1',
+      # asi que no se usa: solo se aceptan las licencias del SDK ya presente.
+      - name: Aceptar licencias del SDK preinstalado
+        run: |
+          yes | "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager" --list_installed | head -20
 
       - uses: gradle/actions/setup-gradle@v4
         with:
