@@ -1,70 +1,90 @@
 #!/usr/bin/env bash
-# Instala el APK en el emulador y deja capturas + inventario real de la interfaz.
+# Instala el APK, atraviesa el asistente inicial y captura las pantallas reales.
 # Sin dependencias fuera del SDK: adb y uiautomator, nada más.
 set -uo pipefail
-PKG="com.raen.kisara.dev"
-ACT="eu.kanade.tachiyomi.ui.main.MainActivity"
+PKG="${PKG:-com.raen.kisara.dev}"
 OUT="${OUT:-capturas}"
 APK="${APK:-app/build/outputs/apk/debug/app-x86_64-debug.apk}"
 mkdir -p "$OUT"
 
-echo "== esperando a que el sistema termine de arrancar"
+esperar() { for _ in $(seq 1 "$1"); do sleep 1; done; }
+tap_texto() {  # tap_texto <texto>  -> pulsa el primer nodo cuyo text contenga el texto
+  adb shell uiautomator dump /sdcard/_d.xml >/dev/null 2>&1
+  adb pull /sdcard/_d.xml /tmp/_d.xml >/dev/null 2>&1 || return 1
+  local xy
+  xy=$(python3 - "$1" <<'PY'
+import re,sys
+t=open('/tmp/_d.xml',encoding='utf-8',errors='replace').read()
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',t):
+    if sys.argv[1].lower() in m.group(1).lower():
+        x=(int(m.group(2))+int(m.group(4)))//2; y=(int(m.group(3))+int(m.group(5)))//2
+        print(x,y); break
+PY
+)
+  [ -z "$xy" ] && return 1
+  adb shell input tap $xy >/dev/null 2>&1
+  echo "    tap '$1' en ($xy)"
+}
+
+echo "== esperando arranque del sistema"
 adb wait-for-device
 for i in $(seq 1 120); do
-  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break
-  sleep 2
+  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ] && break; sleep 2
 done
-adb shell input keyevent 82 >/dev/null 2>&1 || true   # desbloquear
-adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
-adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
-adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
+for k in window transition animator; do adb shell settings put global ${k}_scale 0 >/dev/null 2>&1; done
+adb shell input keyevent 82 >/dev/null 2>&1 || true
 
 echo "== instalando $APK"
 adb install -r "$APK" || { echo "INSTALACION FALLIDA"; exit 1; }
 
-captura() {  # captura <nombre>
-  sleep "${2:-2}"
+captura() {
+  esperar "${2:-2}"
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   adb shell uiautomator dump "/sdcard/$1.xml" >/dev/null 2>&1
   adb pull "/sdcard/$1.xml" "$OUT/$1.xml" >/dev/null 2>&1
-  echo "  -> $1"
+  echo "  -> $1 ($(stat -c%s "$OUT/$1.png" 2>/dev/null || echo 0) B)"
 }
 
-echo "== arrancando la app"
-adb shell am start -W -n "$PKG/$ACT" >/dev/null 2>&1
-captura 01-arranque 8
+echo "== primer arranque: asistente inicial"
+adb shell am start -W -n "$PKG/eu.kanade.tachiyomi.ui.main.MainActivity" >/dev/null 2>&1
+captura 01-asistente-tema 10
 
-# Recorrido: cualquier toque falla en silencio y no detiene la tanda.
-echo "== recorrido por las pestañas inferiores"
+echo "== atravesando el asistente (tema -> almacenamiento -> permiso -> fin)"
+tap_texto "Next";                    captura 02-asistente-almacenamiento 5
+tap_texto "Select a folder";         esperar 4
+adb shell input keyevent 4 >/dev/null 2>&1   # cerrar el selector de carpetas del sistema
+esperar 2
+tap_texto "Next";                    captura 03-asistente-final 5
+tap_texto "Next";                    captura 04-fin-asistente 5
+tap_texto "Start";  tap_texto "Done"; tap_texto "Finish"; esperar 6
+captura 05-biblioteca 6
+
+echo "== recorrido por la app ya en marcha"
 for i in 1 2 3 4 5; do
   adb shell input tap $(( 1080 / 5 * i - 108 )) 2280 >/dev/null 2>&1
-  captura "02-pestana-$i" 3
+  captura "06-pestana-$i" 4
 done
+adb shell input tap 540 2280 >/dev/null 2>&1; esperar 3
+adb shell input swipe 540 1700 540 600 300 >/dev/null 2>&1; captura 07-desliz 3
 
-echo "== deslizamientos y menús"
-adb shell input tap 540 2280 >/dev/null 2>&1; sleep 2
-adb shell input swipe 540 1700 540 600 300 >/dev/null 2>&1; captura 03-desliz-1 2
-adb shell input swipe 540 1700 540 600 300 >/dev/null 2>&1; captura 03-desliz-2 2
-adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
+echo "== menú de la app (tres puntos / ajustes)"
+tap_texto "Settings"; tap_texto "More"; esperar 3
+captura 08-ajustes 4
 
-echo "== inventario de textos visibles en cada captura"
+echo "== inventario de textos visibles"
 python3 - "$OUT" <<'PY'
 import sys, glob, re, os
-out = sys.argv[1]
-vistos = []
-for f in sorted(glob.glob(os.path.join(out, "*.xml"))):
-    t = open(f, encoding="utf-8", errors="replace").read()
-    for m in re.findall(r'text="([^"]+)"', t):
-        m = m.strip()
-        if m and m not in vistos:
-            vistos.append(m)
-destino = os.path.join(out, "textos-detectados.txt")
-open(destino, "w", encoding="utf-8").write("\n".join(vistos))
-print(f"  {len(vistos)} textos distintos -> {destino}")
+out=sys.argv[1]; vistos=[]
+for f in sorted(glob.glob(os.path.join(out,"*.xml"))):
+    t=open(f,encoding="utf-8",errors="replace").read()
+    for m in re.findall(r'text="([^"]+)"',t):
+        m=m.strip().replace("&#10;"," ")
+        if m and m not in vistos: vistos.append(m)
+open(os.path.join(out,"textos-detectados.txt"),"w",encoding="utf-8").write("\n".join(vistos))
+print(f"  {len(vistos)} textos distintos")
 PY
 
-echo "== estado del sistema para el informe"
+echo "== huella: memoria y fotogramas"
 { adb shell dumpsys meminfo "$PKG"; adb shell dumpsys gfxinfo "$PKG" | head -40; } > "$OUT/memoria-y-gpu.txt" 2>/dev/null
-adb logcat -d -t 2000 > "$OUT/logcat.txt" 2>/dev/null
-
-echo "== fin: $(ls -1 "$OUT" | wc -l) ficheros en $OUT"
+adb logcat -d -t 3000 > "$OUT/logcat.txt" 2>/dev/null
+echo "== fin: $(ls -1 "$OUT" | wc -l) ficheros"
