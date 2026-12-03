@@ -1,5 +1,6 @@
 package mihon.data.repository.novel
 
+import eu.kanade.tachiyomi.util.lang.Hash
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
@@ -14,8 +15,6 @@ import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.handlers.novel.NovelDatabaseHandler
 import tachiyomi.novel.data.NovelDatabase
-
-import eu.kanade.tachiyomi.util.lang.Hash
 
 private fun String.toExtensionStoreBaseUrl(): String {
     var url = trim().trimEnd('/')

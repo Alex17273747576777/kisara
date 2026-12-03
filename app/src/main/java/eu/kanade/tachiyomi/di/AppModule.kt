@@ -231,8 +231,6 @@ class AppModule(val app: Application) : InjektModule {
             )
         }
 
-
-
         addSingletonFactory {
             Json {
                 ignoreUnknownKeys = true

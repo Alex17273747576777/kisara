@@ -152,7 +152,6 @@ fun AuroraNoteEditorDialog(
     AdaptiveSheet(
         onDismissRequest = onDismissRequest,
     ) {
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()

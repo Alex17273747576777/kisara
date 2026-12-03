@@ -53,7 +53,11 @@ class AnimeDuplicateScreenModel(
         screenModelScope.launchIO {
             mutableState.update { it.copy(isLoading = true, groups = emptyList()) }
             val allLibrary = getLibraryAnime.await()
-            val categories = try { getCategories.await() } catch (e: Exception) { emptyList() }
+            val categories = try {
+                getCategories.await()
+            } catch (e: Exception) {
+                emptyList()
+            }
             mutableState.update { it.copy(categories = categories) }
 
             val searchIds = targetAnimeIds ?: targetAnimeId?.let { listOf(it) }

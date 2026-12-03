@@ -60,7 +60,7 @@ class SyncGranularScoreWithTrack(
 
                     tracker.setRemoteScore(dbTrack, targetScoreString)
                     dbTrack.toDomainTrack()?.let { insertTrack.await(it) }
-                    logcat(LogPriority.INFO) { "Synced granular score (${totalScore}%) to ${tracker.name}: $targetScoreString" }
+                    logcat(LogPriority.INFO) { "Synced granular score ($totalScore%) to ${tracker.name}: $targetScoreString" }
                 } catch (e: Exception) {
                     logcat(LogPriority.ERROR, e) { "Failed to sync granular score to tracker ${tracker.name}" }
                 }

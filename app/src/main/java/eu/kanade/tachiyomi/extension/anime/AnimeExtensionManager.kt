@@ -228,8 +228,12 @@ class AnimeExtensionManager(
                         sourceIds = listOf(sourceId),
                     )
                     android.graphics.drawable.BitmapDrawable(context.resources, bmp)
-                } else null
-            } else null
+                } else {
+                    null
+                }
+            } else {
+                null
+            }
         } ?: try {
             AnimeExtensionLoader.getAnimeExtensionPackageInfoFromPkgName(context, pkgName)
                 ?.applicationInfo

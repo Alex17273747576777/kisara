@@ -134,11 +134,13 @@ class BubbleGroupingCoordinator(
             val width = maxX - minX
             val height = maxY - minY
 
-            val isBubble = sortedGroup.any { it.block.isBubble } || (bubbleRegions.any { b ->
-                val br = RectF(b)
-                val inter = RectF()
-                inter.setIntersect(br, RectF(minX, minY, maxX, maxY))
-            })
+            val isBubble = sortedGroup.any { it.block.isBubble } || (
+                bubbleRegions.any { b ->
+                    val br = RectF(b)
+                    val inter = RectF()
+                    inter.setIntersect(br, RectF(minX, minY, maxX, maxY))
+                }
+                )
 
             consolidatedBlocks.add(
                 TranslationBlock(

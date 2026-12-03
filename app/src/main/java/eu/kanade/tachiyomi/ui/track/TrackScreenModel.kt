@@ -11,10 +11,10 @@ import eu.kanade.tachiyomi.data.track.anilist.AnilistSeasonUtil
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALHomeSection
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALItemTitle
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALSearchItem
-import eu.kanade.tachiyomi.data.track.anilist.dto.ItemCover
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALStudioNode
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUserListEntry
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUserStatsViewer
+import eu.kanade.tachiyomi.data.track.anilist.dto.ItemCover
 import eu.kanade.tachiyomi.data.track.mangaupdates.dto.MUAuthorRecord
 import eu.kanade.tachiyomi.data.track.mangaupdates.dto.MUGenreItem
 import eu.kanade.tachiyomi.data.track.mangaupdates.dto.MUGroupRecord

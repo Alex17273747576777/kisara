@@ -63,4 +63,3 @@ fun List<EpisodeList.Item>.getNextUnseen(
             ?: chronological.firstOrNull()
     }?.episode
 }
-

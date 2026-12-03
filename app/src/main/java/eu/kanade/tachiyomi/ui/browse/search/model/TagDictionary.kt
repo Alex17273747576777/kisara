@@ -22,7 +22,8 @@ enum class TagNamespace(val prefix: String, val label: String) {
     MALE("male", "Male Attribute"),
     LANGUAGE("language", "Language"),
     CATEGORY("category", "Category"),
-    OTHER("tag", "Tag / Genre");
+    OTHER("tag", "Tag / Genre"),
+    ;
 
     companion object {
         fun fromPrefix(prefix: String?): TagNamespace {
@@ -67,6 +68,7 @@ object TagDictionary {
         withContext(Dispatchers.IO) {
             try {
                 val inputStream: InputStream = context.assets.open("taxonomy/canonical_tags.json")
+
                 @OptIn(ExperimentalSerializationApi::class)
                 val dtos: List<CanonicalTagDto> = json.decodeFromStream(inputStream)
                 val parsed = dtos.map {

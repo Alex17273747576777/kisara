@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.ui.home
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -15,9 +17,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -26,17 +25,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.platform.LocalDensity
-import kotlin.math.abs
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,13 +47,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import eu.kanade.domain.ui.model.MediaType
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.filled.Check
@@ -105,6 +95,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -118,16 +109,22 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -146,6 +143,7 @@ import dev.chrisbanes.haze.hazeSource
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.MediaType
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.GlassDefaults
 import eu.kanade.presentation.components.GlassSurface
@@ -184,6 +182,7 @@ import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import kotlin.math.abs
 
 val LocalActiveSubTabPopup = compositionLocalOf<cafe.adriel.voyager.navigator.tab.Tab?> { null }
 val LocalEditCategory = staticCompositionLocalOf<(Category) -> Unit> { {} }
@@ -491,46 +490,73 @@ object HomeScreen : Screen() {
                                                 // Zone 2: Middle Zone -> Sub-Tabs & Subcategories / Subsubtabs
                                                 when (currentTab) {
                                                     is HomeTab -> {
-                                                        if (swipeLeft) HomeTab.nextSubTabEvent.trySend(Unit)
-                                                        else HomeTab.prevSubTabEvent.trySend(Unit)
+                                                        if (swipeLeft) {
+                                                            HomeTab.nextSubTabEvent.trySend(Unit)
+                                                        } else {
+                                                            HomeTab.prevSubTabEvent.trySend(Unit)
+                                                        }
                                                     }
                                                     is BrowseTab -> {
                                                         if (BrowseTab.currentPageIndex == 4) {
-                                                            if (swipeLeft) eu.kanade.tachiyomi.ui.browse.search.SearchTabEvents.nextSubTabEvent.trySend(Unit)
-                                                            else eu.kanade.tachiyomi.ui.browse.search.SearchTabEvents.prevSubTabEvent.trySend(Unit)
+                                                            if (swipeLeft) {
+                                                                eu.kanade.tachiyomi.ui.browse.search.SearchTabEvents.nextSubTabEvent.trySend(Unit)
+                                                            } else {
+                                                                eu.kanade.tachiyomi.ui.browse.search.SearchTabEvents.prevSubTabEvent.trySend(Unit)
+                                                            }
                                                         } else {
-                                                            if (swipeLeft) BrowseTab.nextSubTabEvent.trySend(Unit)
-                                                            else BrowseTab.prevSubTabEvent.trySend(Unit)
+                                                            if (swipeLeft) {
+                                                                BrowseTab.nextSubTabEvent.trySend(Unit)
+                                                            } else {
+                                                                BrowseTab.prevSubTabEvent.trySend(Unit)
+                                                            }
                                                         }
                                                     }
                                                     is eu.kanade.tachiyomi.ui.track.TrackTab -> {
-                                                        if (swipeLeft) eu.kanade.tachiyomi.ui.track.TrackTab.nextSubSubTabEvent.trySend(Unit)
-                                                        else eu.kanade.tachiyomi.ui.track.TrackTab.prevSubSubTabEvent.trySend(Unit)
+                                                        if (swipeLeft) {
+                                                            eu.kanade.tachiyomi.ui.track.TrackTab.nextSubSubTabEvent.trySend(Unit)
+                                                        } else {
+                                                            eu.kanade.tachiyomi.ui.track.TrackTab.prevSubSubTabEvent.trySend(Unit)
+                                                        }
                                                     }
                                                     is LibraryTab -> {
-                                                        if (swipeLeft) eu.kanade.tachiyomi.ui.library.LibraryTab.nextSubcategoryEvent.trySend(Unit)
-                                                        else eu.kanade.tachiyomi.ui.library.LibraryTab.prevSubcategoryEvent.trySend(Unit)
+                                                        if (swipeLeft) {
+                                                            eu.kanade.tachiyomi.ui.library.LibraryTab.nextSubcategoryEvent.trySend(Unit)
+                                                        } else {
+                                                            eu.kanade.tachiyomi.ui.library.LibraryTab.prevSubcategoryEvent.trySend(Unit)
+                                                        }
                                                     }
                                                     else -> {}
                                                 }
                                             } else {
                                                 // Zone 3: Top Zone -> Library Categories, other screens sub-tabs
                                                 if (currentTab is LibraryTab) {
-                                                    if (swipeLeft) eu.kanade.tachiyomi.ui.library.LibraryTab.nextCategoryEvent.trySend(Unit)
-                                                    else eu.kanade.tachiyomi.ui.library.LibraryTab.prevCategoryEvent.trySend(Unit)
+                                                    if (swipeLeft) {
+                                                        eu.kanade.tachiyomi.ui.library.LibraryTab.nextCategoryEvent.trySend(Unit)
+                                                    } else {
+                                                        eu.kanade.tachiyomi.ui.library.LibraryTab.prevCategoryEvent.trySend(Unit)
+                                                    }
                                                 } else {
                                                     when (currentTab) {
                                                         is HomeTab -> {
-                                                            if (swipeLeft) HomeTab.nextSubTabEvent.trySend(Unit)
-                                                            else HomeTab.prevSubTabEvent.trySend(Unit)
+                                                            if (swipeLeft) {
+                                                                HomeTab.nextSubTabEvent.trySend(Unit)
+                                                            } else {
+                                                                HomeTab.prevSubTabEvent.trySend(Unit)
+                                                            }
                                                         }
                                                         is BrowseTab -> {
-                                                            if (swipeLeft) BrowseTab.nextSubTabEvent.trySend(Unit)
-                                                            else BrowseTab.prevSubTabEvent.trySend(Unit)
+                                                            if (swipeLeft) {
+                                                                BrowseTab.nextSubTabEvent.trySend(Unit)
+                                                            } else {
+                                                                BrowseTab.prevSubTabEvent.trySend(Unit)
+                                                            }
                                                         }
                                                         is eu.kanade.tachiyomi.ui.track.TrackTab -> {
-                                                            if (swipeLeft) eu.kanade.tachiyomi.ui.track.TrackTab.nextSubTabEvent.trySend(Unit)
-                                                            else eu.kanade.tachiyomi.ui.track.TrackTab.prevSubTabEvent.trySend(Unit)
+                                                            if (swipeLeft) {
+                                                                eu.kanade.tachiyomi.ui.track.TrackTab.nextSubTabEvent.trySend(Unit)
+                                                            } else {
+                                                                eu.kanade.tachiyomi.ui.track.TrackTab.prevSubTabEvent.trySend(Unit)
+                                                            }
                                                         }
                                                         else -> {}
                                                     }

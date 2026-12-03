@@ -345,7 +345,11 @@ class AnimeScreenModel(
         suggestionsJob?.cancel()
         suggestionsJob = screenModelScope.launchIO {
             updateSuccessState { it.copy(suggestions = eu.kanade.tachiyomi.data.suggestions.SuggestionState.Loading) }
-            val tracks = try { getTracks.await(anime.id) } catch (_: Exception) { emptyList() }
+            val tracks = try {
+                getTracks.await(anime.id)
+            } catch (_: Exception) {
+                emptyList()
+            }
             val alTrack = tracks.find { it.trackerId == eu.kanade.tachiyomi.data.track.TrackerManager.ANILIST && it.remoteId > 0 }
             val items = getEntrySimilarTitles.fetchAnimeSuggestions(anime, alTrack?.remoteId)
             updateSuccessState {
@@ -494,7 +498,6 @@ class AnimeScreenModel(
                 )
                 fetchFromSourceTasks.awaitAll()
             }
-
 
             // Load metadata after fetching fresh data from source, off the critical path:
             // the refresh spinner must not wait for a network metadata call.
@@ -1977,10 +1980,16 @@ class AnimeScreenModel(
                                     ?: fallbackResults.firstOrNull()
                                 if (fallbackMatch != null) {
                                     fallbackTracker.searchById(fallbackMatch.remote_id.toString())
-                                } else null
-                            } else null
+                                } else {
+                                    null
+                                }
+                            } else {
+                                null
+                            }
                         }
-                    } else null
+                    } else {
+                        null
+                    }
                 }
             } catch (e: Exception) {
                 logcat(LogPriority.WARN, e) { "Failed fetching tracker details for anime $animeId" }

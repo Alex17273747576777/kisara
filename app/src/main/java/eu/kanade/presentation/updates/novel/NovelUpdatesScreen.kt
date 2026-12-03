@@ -33,7 +33,6 @@ import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.presentation.util.relativeTimeSpanString
 import eu.kanade.tachiyomi.ui.updates.novel.NovelUpdatesItem
 import eu.kanade.tachiyomi.ui.updates.novel.NovelUpdatesScreenModel
-import tachiyomi.presentation.core.util.selectedBackground
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
 import tachiyomi.presentation.core.components.ListGroupHeader

@@ -42,8 +42,8 @@ import eu.kanade.tachiyomi.util.system.workManager
 import exh.log.xLogE
 import exh.md.utils.FollowStatus
 import exh.md.utils.MdUtil
-import exh.source.LIBRARY_UPDATE_EXCLUDED_SOURCES
 import exh.source.MERGED_SOURCE_ID
+import exh.source.libraryUpdateExcludedSources
 import exh.source.mangaDexSourceIds
 import exh.util.WorkerUtil
 import exh.util.nullIfBlank
@@ -406,7 +406,7 @@ class LibraryUpdateJob(private val context: Context, workerParams: WorkerParamet
         coroutineScope {
             mangaToUpdate.groupBy { it.manga.source }
                 // SY -->
-                .filterNot { it.key in LIBRARY_UPDATE_EXCLUDED_SOURCES }
+                .filterNot { it.key in libraryUpdateExcludedSources }
                 // SY <--
                 .values
                 .map { mangaInSource ->

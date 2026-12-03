@@ -251,7 +251,9 @@ fun extensionsTab(
                         },
                         onUninstall = if (extension is Extension.Installed) {
                             { extensionsScreenModel.uninstallExtension(extension) }
-                        } else null,
+                        } else {
+                            null
+                        },
                     )
                 }
                 is ExtensionsScreenModel.Dialog.BulkExtensionTags -> {

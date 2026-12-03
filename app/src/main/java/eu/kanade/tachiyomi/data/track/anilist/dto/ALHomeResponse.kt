@@ -58,7 +58,7 @@ data class ALUserListResult(
 )
 
 // For paginated search results with hasNextPage info
-@Serializable 
+@Serializable
 data class ALPageInfo(
     val hasNextPage: Boolean = false,
     val currentPage: Int = 1,

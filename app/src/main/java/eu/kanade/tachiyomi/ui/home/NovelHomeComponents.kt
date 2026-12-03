@@ -10,7 +10,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import eu.kanade.tachiyomi.data.coil.staticBlur
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -77,9 +76,10 @@ import eu.kanade.presentation.components.cards.KisaraNormalCard
 import eu.kanade.presentation.components.cards.NormalCardStyle
 import eu.kanade.presentation.library.components.ColorizedBadge
 import eu.kanade.presentation.library.components.LanguageBadge
-import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.library.components.UncensoredBadge
+import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.presentation.util.formatChapterNumber
+import eu.kanade.tachiyomi.data.coil.staticBlur
 import eu.kanade.tachiyomi.ui.entries.novel.NovelScreen
 import eu.kanade.tachiyomi.ui.home.novel.CachedFeedNovel
 import eu.kanade.tachiyomi.ui.home.novel.NovelLandingScreenModel

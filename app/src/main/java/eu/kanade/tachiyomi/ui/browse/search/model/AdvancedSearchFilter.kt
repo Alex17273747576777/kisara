@@ -121,7 +121,10 @@ object SearchTaxonomies {
             "Tentacles", "Tomboy", "Tsundere", "Uncensored", "Vanilla", "Virgin", "X-Ray", "Yandere",
         ),
         "Content Warnings" to listOf(
-            "Ecchi", "Gore", "Sexual Violence", "Smut",
+            "Ecchi",
+            "Gore",
+            "Sexual Violence",
+            "Smut",
         ),
     )
 
@@ -138,8 +141,14 @@ object SearchTaxonomies {
     val ORIGIN_OPTIONS = listOf("All", "Manga", "Manhwa", "Manhua")
 
     val SORT_OPTIONS = listOf(
-        "Popular", "Latest Uploaded", "Highest Rating",
-        "Recently Created", "Total Chapters", "Release Year", "Title (A-Z)", "Title (Z-A)",
+        "Popular",
+        "Latest Uploaded",
+        "Highest Rating",
+        "Recently Created",
+        "Total Chapters",
+        "Release Year",
+        "Title (A-Z)",
+        "Title (Z-A)",
     )
 }
 // KMK <--

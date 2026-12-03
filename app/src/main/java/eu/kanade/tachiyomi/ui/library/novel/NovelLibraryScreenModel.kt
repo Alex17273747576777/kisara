@@ -19,7 +19,6 @@ import eu.kanade.domain.track.novel.MapNovelTrackStatusToLibrary
 import eu.kanade.presentation.components.SEARCH_DEBOUNCE_MILLIS
 import eu.kanade.presentation.library.components.LibraryToolbarTitle
 import eu.kanade.presentation.library.novel.NovelLibraryItem
-import eu.kanade.tachiyomi.ui.browse.bulk.parseQueries
 import eu.kanade.tachiyomi.data.download.novel.NovelDownloadCache
 import eu.kanade.tachiyomi.data.download.novel.NovelDownloadManager
 import eu.kanade.tachiyomi.data.download.novel.NovelDownloadQueueManager
@@ -29,6 +28,7 @@ import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.novelsource.NovelSource
 import eu.kanade.tachiyomi.novelsource.model.SNovelChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.ui.browse.bulk.parseQueries
 import eu.kanade.tachiyomi.ui.entries.novel.NovelDownloadAction
 import eu.kanade.tachiyomi.ui.entries.novel.NovelScreenModel
 import eu.kanade.tachiyomi.ui.novel.resolveNovelResumeChapter
@@ -895,8 +895,6 @@ class NovelLibraryScreenModel(
         return mapValues { (_, value) -> value.filter(filterFn).toPersistentList() }
             .toPersistentMap()
     }
-
-
 
     private fun NovelLibraryMap.withBadgeMetadata(
         downloadedIds: Set<Long>,

@@ -607,19 +607,28 @@ private fun PipelineStatusOverviewCard(
         1 -> {
             val dir = File(context.filesDir, "mangaocr")
             val ready = (dir.listFiles()?.sumOf { it.length() } ?: 0L) > 10 * 1024 * 1024L
-            if (ready) Triple("MangaOCR", "Ready • Model Downloaded (~100MB)", true)
-            else Triple("MangaOCR", "⚠️ Download Needed • Download MangaOCR below", false)
+            if (ready) {
+                Triple("MangaOCR", "Ready • Model Downloaded (~100MB)", true)
+            } else {
+                Triple("MangaOCR", "⚠️ Download Needed • Download MangaOCR below", false)
+            }
         }
         2 -> {
             val dir = File(context.filesDir, "paddleocr")
             val ready = (dir.listFiles()?.sumOf { it.length() } ?: 0L) > 10 * 1024 * 1024L
-            if (ready) Triple("PaddleOCR", "Ready • Model Downloaded (~30MB)", true)
-            else Triple("PaddleOCR", "⚠️ Download Needed • Download PaddleOCR below", false)
+            if (ready) {
+                Triple("PaddleOCR", "Ready • Model Downloaded (~30MB)", true)
+            } else {
+                Triple("PaddleOCR", "⚠️ Download Needed • Download PaddleOCR below", false)
+            }
         }
         3 -> {
             val ready = modelManager.isModelDownloaded(eu.kanade.tachiyomi.data.ai.AiModelManager.ModelType.COMIC_TEXT_DETECTOR)
-            if (ready) Triple("Comic Text Detector", "Ready • ONNX Model Loaded (~94MB)", true)
-            else Triple("Comic Text Detector", "⚠️ Download Needed • Download CTD ONNX below", false)
+            if (ready) {
+                Triple("Comic Text Detector", "Ready • ONNX Model Loaded (~94MB)", true)
+            } else {
+                Triple("Comic Text Detector", "⚠️ Download Needed • Download CTD ONNX below", false)
+            }
         }
         else -> Triple("MLKit OCR", "Ready", true)
     }
@@ -629,8 +638,11 @@ private fun PipelineStatusOverviewCard(
         Triple("Manga Colorizer", "Disabled in Settings (Tap below to enable)", true)
     } else if (colorizerEngine == 1) {
         val hasKaggle = translationPreferences.colorizerKaggleApiKey().get().isNotBlank()
-        if (hasKaggle) Triple("Kaggle Remote Colorizer", "Ready • Cloud Bridge Configured", true)
-        else Triple("Kaggle Remote Colorizer", "⚠️ Action Required • Missing Kaggle API Key", false)
+        if (hasKaggle) {
+            Triple("Kaggle Remote Colorizer", "Ready • Cloud Bridge Configured", true)
+        } else {
+            Triple("Kaggle Remote Colorizer", "⚠️ Action Required • Missing Kaggle API Key", false)
+        }
     } else {
         val modelType = when (colorizerModelId) {
             "deoldify_artistic" -> eu.kanade.tachiyomi.data.ai.AiModelManager.ModelType.DEOLDIFY_ARTISTIC

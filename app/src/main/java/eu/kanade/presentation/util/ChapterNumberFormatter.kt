@@ -19,4 +19,3 @@ fun formatEpisodeNumber(episodeNumber: Double): String {
 fun formatEpisodeNumber(episodeNumber: Float): String {
     return formatter.format(episodeNumber.toDouble())
 }
-

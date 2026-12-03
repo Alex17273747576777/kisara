@@ -430,7 +430,7 @@ class TrackerMediaDetailsScreen(
                                 .fillMaxWidth()
                                 .clickable {
                                     context.startActivity(
-                                        ReaderActivity.newIntent(context, manga.id, chapter.id)
+                                        ReaderActivity.newIntent(context, manga.id, chapter.id),
                                     )
                                 }
                                 .padding(horizontal = 16.dp, vertical = 12.dp),

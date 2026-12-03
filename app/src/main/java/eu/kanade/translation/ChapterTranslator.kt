@@ -2,7 +2,6 @@ package eu.kanade.translation
 
 import android.content.Context
 import android.graphics.BitmapFactory
-import java.io.File
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.Text
 import com.hippo.unifile.UniFile
@@ -61,6 +60,7 @@ import tachiyomi.domain.translation.TranslationPreferences
 import tachiyomi.i18n.kmk.KMR
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
+import java.io.File
 import java.io.InputStream
 import kotlin.math.abs
 
@@ -323,7 +323,7 @@ class ChapterTranslator(
                                 totalPages = streams.size,
                                 step = "Loading page ${index + 1}...",
                             )
-                            val pageTmpFile = File(context.cacheDir, "trans_tmp_${System.currentTimeMillis()}_${index}.bin")
+                            val pageTmpFile = File(context.cacheDir, "trans_tmp_${System.currentTimeMillis()}_$index.bin")
                             try {
                                 streamFn().use { pageInput -> pageTmpFile.outputStream().use { out -> pageInput.copyTo(out) } }
                                 val fullBitmap = try {

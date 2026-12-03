@@ -18,7 +18,13 @@ import tachiyomi.mi.data.AnimeDatabase
 
 private fun ExtensionRepo.toLegacyExtensionStore(): ExtensionStore {
     return ExtensionStore(
-        indexUrl = if (baseUrl.endsWith("index.min.json")) baseUrl else if (baseUrl.endsWith("/")) "${baseUrl}index.min.json" else "$baseUrl/index.min.json",
+        indexUrl = if (baseUrl.endsWith("index.min.json")) {
+            baseUrl
+        } else if (baseUrl.endsWith("/")) {
+            "${baseUrl}index.min.json"
+        } else {
+            "$baseUrl/index.min.json"
+        },
         name = name,
         badgeLabel = shortName ?: name,
         signingKey = signingKeyFingerprint,

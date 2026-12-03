@@ -160,14 +160,19 @@ class AnimeLibraryScreenModel(
         ) { array ->
             @Suppress("UNCHECKED_CAST")
             val downloaded = array[0] as TriState
+
             @Suppress("UNCHECKED_CAST")
             val unseen = array[1] as TriState
+
             @Suppress("UNCHECKED_CAST")
             val started = array[2] as TriState
+
             @Suppress("UNCHECKED_CAST")
             val bookmarked = array[3] as TriState
+
             @Suppress("UNCHECKED_CAST")
             val completed = array[4] as TriState
+
             @Suppress("UNCHECKED_CAST")
             val languages = array[5] as Set<String>
             mutableState.update { state ->

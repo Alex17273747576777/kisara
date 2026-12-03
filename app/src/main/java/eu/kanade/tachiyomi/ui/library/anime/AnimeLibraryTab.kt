@@ -11,7 +11,6 @@ import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -382,358 +382,358 @@ data object AnimeLibraryTab : Tab {
                         .fillMaxSize()
                         .nestedScroll(nestedScrollConnection),
                     topBar = { scrollBehavior ->
-                    val selectedCount = state.selection.size
-                    if (state.searchQuery != null || selectedCount > 0) {
-                        Column {
-                            LibraryToolbar(
-                                hasActiveFilters = state.hasActiveFilters,
-                                selectedCount = selectedCount,
-                                title = state.getToolbarTitle(
-                                    defaultTitle = stringResource(MR.strings.label_library),
-                                    defaultCategoryTitle = stringResource(MR.strings.label_default),
-                                    page = screenModel.activeCategoryIndex,
-                                ),
-                                onClickUnselectAll = screenModel::clearSelection,
-                                onClickSelectAll = { screenModel.selectAll(screenModel.activeCategoryIndex) },
-                                onClickInvertSelection = { screenModel.invertSelection(screenModel.activeCategoryIndex) },
-                                onClickFilter = screenModel::showSettingsDialog,
-                                onClickRefresh = { onClickRefresh(null) },
-                                onClickGlobalUpdate = { onClickRefresh(null) },
-                                onClickOpenRandomManga = {
-                                    val randomItem = state.library.values.flatten().randomOrNull()
-                                    if (randomItem != null) {
-                                        navigator.push(AnimeScreen(randomItem.id))
-                                    }
-                                },
-                                onClickSyncNow = {},
-                                onClickSyncExh = null,
-                                isSyncEnabled = false,
-                                onInvalidateDownloadCache = {},
-                                searchQuery = state.searchQuery,
-                                onSearchQueryChange = screenModel::search,
-                                scrollBehavior = scrollBehavior,
-                            )
-                            if (state.searchQuery != null) {
-                                Row(
-                                    modifier = Modifier
-                                        .horizontalScroll(rememberScrollState())
-                                        .padding(horizontal = 8.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    FilterChip(
-                                        selected = searchClean,
-                                        onClick = { sourcePreferences.searchClean().set(!searchClean) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Outlined.CleaningServices,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                            )
-                                        },
-                                        label = { Text("Clean") },
-                                    )
-                                    FilterChip(
-                                        selected = searchFormat != 0,
-                                        onClick = { sourcePreferences.searchFormat().set((searchFormat + 1) % 3) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                when (searchFormat) {
-                                                    1 -> "Format (Key)"
-                                                    2 -> "Format (Raw)"
-                                                    else -> "Format"
-                                                },
-                                            )
-                                        },
-                                    )
-                                    FilterChip(
-                                        selected = searchFuzzy,
-                                        onClick = { sourcePreferences.searchFuzzy().set(!searchFuzzy) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Outlined.Shuffle,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                            )
-                                        },
-                                        label = { Text("Fuzzy") },
-                                    )
-                                }
-                            }
-                            HorizontalDivider()
-                        }
-                    }
-                },
-                bottomBar = {
-                    LibraryBottomActionMenu(
-                        visible = state.selection.isNotEmpty(),
-                        onChangeCategoryClicked = screenModel::openChangeCategoryDialog,
-                        onMarkAsReadClicked = { screenModel.markSeenSelection(true) },
-                        onMarkAsUnreadClicked = { screenModel.markSeenSelection(false) },
-                        onDownloadClicked = null,
-                        onDeleteClicked = screenModel::openDeleteAnimeDialog,
-                        onMigrateClicked = {},
-                        onMergeClicked = {},
-                        onSelectionUpdateClicked = {
-                            val started = AnimeLibraryUpdateJob.startNow(context)
-                            scope.launch {
-                                val msgRes = if (started) KMR.strings.updating else MR.strings.update_already_running
-                                if (started) screenModel.clearSelection()
-                                snackbarHostState.showSnackbar(context.stringResource(msgRes))
-                            }
-                        },
-                        onDuplicateCheckClicked = {
-                            val selection = state.selection.map { it.id }
-                            screenModel.clearSelection()
-                            navigator.push(DuplicateAnimeScreen(selection))
-                        },
-                        onClickCleanTitles = null,
-                        onClickCollectRecommendations = null,
-                        onClickAddToMangaDex = null,
-                        onClickResetInfo = null,
-                    )
-                },
-                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            ) { contentPadding ->
-                val bottomPadding = contentPadding.calculateBottomPadding() + (if (floatingBottomBar) 72.dp else 0.dp)
-                val adjustedContentPadding = PaddingValues(
-                    top = contentPadding.calculateTopPadding(),
-                    bottom = bottomPadding,
-                    start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
-                    end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
-                )
-
-                when {
-                    state.isLoading -> LoadingScreen(Modifier.padding(adjustedContentPadding))
-                    state.searchQuery.isNullOrEmpty() &&
-                        !state.hasActiveFilters &&
-                        state.hasLoaded &&
-                        state.isLibraryEmpty -> {
-                        EmptyScreen(
-                            stringRes = MR.strings.information_empty_library,
-                            modifier = Modifier.padding(adjustedContentPadding),
-                        )
-                    }
-                    else -> {
-                        AnimeLibraryContent(
-                            categories = state.categories,
-                            searchQuery = state.searchQuery,
-                            selection = state.selection,
-                            contentPadding = adjustedContentPadding,
-                            currentPage = { screenModel.activeCategoryIndex },
-                            hasActiveFilters = state.hasActiveFilters,
-                            showPageTabs = (showTopTabBar || !state.searchQuery.isNullOrEmpty()) && topBarVisible,
-                            onClearFilters = screenModel::resetFilters,
-                            onChangeCurrentPage = { screenModel.activeCategoryIndex = it },
-                            onCategoryLongSelected = screenModel::selectAll,
-                            onAnimeClicked = { item ->
-                                navigator.push(AnimeScreen(item.id))
-                            },
-                            onToggleSelection = { item ->
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                screenModel.toggleSelection(item)
-                            },
-                            onToggleRangeSelection = { item ->
-                                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                screenModel.toggleRangeSelection(item)
-                            },
-                            onRefresh = onClickRefresh,
-                            onGlobalSearchClicked = {
-                                navigator.push(GlobalAnimeSearchScreen(state.searchQuery ?: ""))
-                            },
-                            getNumberOfAnimeForCategory = { category ->
-                                state.getAnimeCountForCategory(category)
-                            },
-                            displayMode = displayMode,
-                            columns = columns,
-                            showDownloadBadge = showDownloadBadge,
-                            downloadedAnimeIds = emptySet(),
-                            showUnseenBadge = showUnseenBadge,
-                            showLanguageBadge = showLanguageBadge,
-                            sourceLanguageByAnimeId = sourceLanguageByAnimeId,
-                            getItemsForCategory = { category ->
-                                state.library[category] ?: emptyList()
-                            },
-                            showParentFilters = showParentFilters,
-                            showSubcategories = showSubcategoryTabs && topBarVisible,
-                            activeSubcategoryId = activeSubcategoryId,
-                            onSubcategorySelected = { activeSubcategoryId = it },
-                        )
-                    }
-                }
-            }
-
-            // Floating Horizontally Scrollable Category Bar (True Carousel with Auto-Centering)
-            val parentCategoryRowState = rememberLazyListState()
-            val subcategoryRowState = rememberLazyListState()
-
-            LaunchedEffect(screenModel.activeCategoryIndex, tabCategories.size, categoryBarCarouselStyle) {
-                if (categoryBarCarouselStyle && tabCategories.isNotEmpty()) {
-                    val index = screenModel.activeCategoryIndex.coerceIn(0, tabCategories.lastIndex)
-                    val layoutInfo = parentCategoryRowState.layoutInfo
-                    val visibleItems = layoutInfo.visibleItemsInfo
-                    val viewportWidth = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
-                    val targetItem = visibleItems.firstOrNull { it.index == index }
-                    if (targetItem != null && viewportWidth > 0) {
-                        val offset = (viewportWidth - targetItem.size) / 2
-                        parentCategoryRowState.animateScrollToItem(index, -offset)
-                    } else {
-                        parentCategoryRowState.animateScrollToItem(index)
-                    }
-                }
-            }
-
-            LaunchedEffect(activeSubcategoryIdOfActivePage, subcategories.size, categoryBarCarouselStyle) {
-                if (categoryBarCarouselStyle && subcategories.isNotEmpty()) {
-                    val activeIndex = if (activeSubcategoryIdOfActivePage == null) {
-                        0
-                    } else {
-                        val idx = subcategories.indexOfFirst { it.id == activeSubcategoryIdOfActivePage }
-                        if (idx != -1) idx + 1 else 0
-                    }
-                    val layoutInfo = subcategoryRowState.layoutInfo
-                    val visibleItems = layoutInfo.visibleItemsInfo
-                    val viewportWidth = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
-                    val targetItem = visibleItems.firstOrNull { it.index == activeIndex }
-                    if (targetItem != null && viewportWidth > 0) {
-                        val offset = (viewportWidth - targetItem.size) / 2
-                        subcategoryRowState.animateScrollToItem(activeIndex, -offset)
-                    } else {
-                        subcategoryRowState.animateScrollToItem(activeIndex)
-                    }
-                }
-            }
-
-            val fabBottomPadding = ((if (floatingBottomBar) (bottomBarHeight + bottomBarBottomMargin + 12) else (standardBottomBarHeight + standardBottomBarBottomMargin + 8)) + subTabsBottomMargin.coerceAtLeast(0)).dp
-
-            val activeSubTabPopup = LocalActiveSubTabPopup.current
-            val categoryBarVisible = !floatingBottomBar && showCategoryTabs && activeSubTabPopup == null && (
-                (alwaysShowSubTabsLibrary || showCategoryBar || isCategoryBarPinned) &&
-                    state.searchQuery == null && state.selection.isEmpty() && !state.isLoading && !state.isLibraryEmpty
-                )
-
-            val categoryBarTranslationY by animateFloatAsState(
-                targetValue = if (categoryBarVisible) 0f else 150f,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                label = "categoryBarTranslationY",
-            )
-            val categoryBarAlpha by animateFloatAsState(
-                targetValue = if (categoryBarVisible) 1f else 0f,
-                animationSpec = tween(durationMillis = 150),
-                label = "categoryBarAlpha",
-            )
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(start = 16.dp, end = 16.dp, bottom = fabBottomPadding)
-                    .wrapContentWidth()
-                    .graphicsLayer {
-                        translationY = categoryBarTranslationY
-                        alpha = categoryBarAlpha
-                    },
-            ) {
-                if (categoryBarAlpha > 0.01f) {
-                    val editCategory = LocalEditCategory.current
-                    val syncControlsWithDockRadius by uiPreferences.syncControlsWithDockRadius().collectAsState()
-                    val bottomBarCornerRadius by uiPreferences.bottomBarCornerRadius().collectAsState()
-                    val bottomControlsCornerRadius by uiPreferences.bottomControlsCornerRadius().collectAsState()
-                    val effectiveCornerRadius = if (syncControlsWithDockRadius) bottomBarCornerRadius.dp else bottomControlsCornerRadius.dp
-                    GlassSurface(
-                        shape = RoundedCornerShape(effectiveCornerRadius),
-                        style = GlassDefaults.regularStyle(),
-                        isCategoryBar = false,
-                    ) {
-                    Column(
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        if (subcategories.isNotEmpty() && !kisaraShowSubcategoriesInMainBar) {
-                            LazyRow(
-                                state = subcategoryRowState,
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                                verticalAlignment = Alignment.CenterVertically,
-                                contentPadding = PaddingValues(horizontal = 4.dp),
-                            ) {
-                                item(key = "anime_sub_all") {
-                                    val allText = "All"
-                                    SubTabButton(
-                                        text = allText,
-                                        selected = activeSubcategoryIdOfActivePage == null,
-                                        carouselStyle = categoryBarCarouselStyle,
-                                        onLongClick = { activeParent?.let { editCategory(it) } },
-                                    ) {
-                                        activeSubcategoryId = null
-                                    }
-                                }
-                                items(subcategories, key = { it.id }) { sub ->
-                                    val subCount = state.getAnimeCountForCategory(sub) ?: 0
-                                    val subText = if (kisaraShowItemCountInTabs) "${sub.visualName} ($subCount)" else sub.visualName
-                                    SubTabButton(
-                                        text = subText,
-                                        selected = activeSubcategoryIdOfActivePage == sub.id,
-                                        carouselStyle = categoryBarCarouselStyle,
-                                        onLongClick = { editCategory(sub) },
-                                    ) {
-                                        activeSubcategoryId = if (activeSubcategoryId == sub.id) null else sub.id
-                                    }
-                                }
-                            }
-                        }
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            LazyRow(
-                                state = parentCategoryRowState,
-                                modifier = Modifier.weight(1f, fill = false),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                                verticalAlignment = Alignment.CenterVertically,
-                                contentPadding = PaddingValues(horizontal = 4.dp),
-                            ) {
-                                itemsIndexed(tabCategories, key = { _, category -> category.id }) { index, category ->
-                                    val count = state.getAnimeCountForCategory(category) ?: 0
-                                    val text = if (kisaraShowItemCountInTabs) "${category.visualName} ($count)" else category.visualName
-                                    SubTabButton(
-                                        text = text,
-                                        selected = screenModel.activeCategoryIndex == index,
-                                        carouselStyle = categoryBarCarouselStyle,
-                                        onLongClick = { editCategory(category) },
-                                    ) {
-                                        screenModel.activeCategoryIndex = index
-                                        if (showParentFilters && !kisaraShowSubcategoriesInMainBar) {
-                                            activeSubcategoryId = null
-                                        }
-                                    }
-                                }
-                            }
-
-                            Icon(
-                                imageVector = if (isCategoryBarPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                contentDescription = "Pin category bar",
-                                modifier = Modifier
-                                    .padding(start = 4.dp)
-                                    .size(14.dp)
-                                    .clickable {
-                                        scope.launch {
-                                            categoryBarPinnedPref.set(!isCategoryBarPinned)
+                        val selectedCount = state.selection.size
+                        if (state.searchQuery != null || selectedCount > 0) {
+                            Column {
+                                LibraryToolbar(
+                                    hasActiveFilters = state.hasActiveFilters,
+                                    selectedCount = selectedCount,
+                                    title = state.getToolbarTitle(
+                                        defaultTitle = stringResource(MR.strings.label_library),
+                                        defaultCategoryTitle = stringResource(MR.strings.label_default),
+                                        page = screenModel.activeCategoryIndex,
+                                    ),
+                                    onClickUnselectAll = screenModel::clearSelection,
+                                    onClickSelectAll = { screenModel.selectAll(screenModel.activeCategoryIndex) },
+                                    onClickInvertSelection = { screenModel.invertSelection(screenModel.activeCategoryIndex) },
+                                    onClickFilter = screenModel::showSettingsDialog,
+                                    onClickRefresh = { onClickRefresh(null) },
+                                    onClickGlobalUpdate = { onClickRefresh(null) },
+                                    onClickOpenRandomManga = {
+                                        val randomItem = state.library.values.flatten().randomOrNull()
+                                        if (randomItem != null) {
+                                            navigator.push(AnimeScreen(randomItem.id))
                                         }
                                     },
-                                tint = if (isCategoryBarPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    onClickSyncNow = {},
+                                    onClickSyncExh = null,
+                                    isSyncEnabled = false,
+                                    onInvalidateDownloadCache = {},
+                                    searchQuery = state.searchQuery,
+                                    onSearchQueryChange = screenModel::search,
+                                    scrollBehavior = scrollBehavior,
+                                )
+                                if (state.searchQuery != null) {
+                                    Row(
+                                        modifier = Modifier
+                                            .horizontalScroll(rememberScrollState())
+                                            .padding(horizontal = 8.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    ) {
+                                        FilterChip(
+                                            selected = searchClean,
+                                            onClick = { sourcePreferences.searchClean().set(!searchClean) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.CleaningServices,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                                )
+                                            },
+                                            label = { Text("Clean") },
+                                        )
+                                        FilterChip(
+                                            selected = searchFormat != 0,
+                                            onClick = { sourcePreferences.searchFormat().set((searchFormat + 1) % 3) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.AutoMirrored.Outlined.FormatListBulleted,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    when (searchFormat) {
+                                                        1 -> "Format (Key)"
+                                                        2 -> "Format (Raw)"
+                                                        else -> "Format"
+                                                    },
+                                                )
+                                            },
+                                        )
+                                        FilterChip(
+                                            selected = searchFuzzy,
+                                            onClick = { sourcePreferences.searchFuzzy().set(!searchFuzzy) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    imageVector = Icons.Outlined.Shuffle,
+                                                    contentDescription = null,
+                                                    modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                                )
+                                            },
+                                            label = { Text("Fuzzy") },
+                                        )
+                                    }
+                                }
+                                HorizontalDivider()
+                            }
+                        }
+                    },
+                    bottomBar = {
+                        LibraryBottomActionMenu(
+                            visible = state.selection.isNotEmpty(),
+                            onChangeCategoryClicked = screenModel::openChangeCategoryDialog,
+                            onMarkAsReadClicked = { screenModel.markSeenSelection(true) },
+                            onMarkAsUnreadClicked = { screenModel.markSeenSelection(false) },
+                            onDownloadClicked = null,
+                            onDeleteClicked = screenModel::openDeleteAnimeDialog,
+                            onMigrateClicked = {},
+                            onMergeClicked = {},
+                            onSelectionUpdateClicked = {
+                                val started = AnimeLibraryUpdateJob.startNow(context)
+                                scope.launch {
+                                    val msgRes = if (started) KMR.strings.updating else MR.strings.update_already_running
+                                    if (started) screenModel.clearSelection()
+                                    snackbarHostState.showSnackbar(context.stringResource(msgRes))
+                                }
+                            },
+                            onDuplicateCheckClicked = {
+                                val selection = state.selection.map { it.id }
+                                screenModel.clearSelection()
+                                navigator.push(DuplicateAnimeScreen(selection))
+                            },
+                            onClickCleanTitles = null,
+                            onClickCollectRecommendations = null,
+                            onClickAddToMangaDex = null,
+                            onClickResetInfo = null,
+                        )
+                    },
+                    snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                ) { contentPadding ->
+                    val bottomPadding = contentPadding.calculateBottomPadding() + (if (floatingBottomBar) 72.dp else 0.dp)
+                    val adjustedContentPadding = PaddingValues(
+                        top = contentPadding.calculateTopPadding(),
+                        bottom = bottomPadding,
+                        start = contentPadding.calculateStartPadding(LocalLayoutDirection.current),
+                        end = contentPadding.calculateEndPadding(LocalLayoutDirection.current),
+                    )
+
+                    when {
+                        state.isLoading -> LoadingScreen(Modifier.padding(adjustedContentPadding))
+                        state.searchQuery.isNullOrEmpty() &&
+                            !state.hasActiveFilters &&
+                            state.hasLoaded &&
+                            state.isLibraryEmpty -> {
+                            EmptyScreen(
+                                stringRes = MR.strings.information_empty_library,
+                                modifier = Modifier.padding(adjustedContentPadding),
+                            )
+                        }
+                        else -> {
+                            AnimeLibraryContent(
+                                categories = state.categories,
+                                searchQuery = state.searchQuery,
+                                selection = state.selection,
+                                contentPadding = adjustedContentPadding,
+                                currentPage = { screenModel.activeCategoryIndex },
+                                hasActiveFilters = state.hasActiveFilters,
+                                showPageTabs = (showTopTabBar || !state.searchQuery.isNullOrEmpty()) && topBarVisible,
+                                onClearFilters = screenModel::resetFilters,
+                                onChangeCurrentPage = { screenModel.activeCategoryIndex = it },
+                                onCategoryLongSelected = screenModel::selectAll,
+                                onAnimeClicked = { item ->
+                                    navigator.push(AnimeScreen(item.id))
+                                },
+                                onToggleSelection = { item ->
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    screenModel.toggleSelection(item)
+                                },
+                                onToggleRangeSelection = { item ->
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    screenModel.toggleRangeSelection(item)
+                                },
+                                onRefresh = onClickRefresh,
+                                onGlobalSearchClicked = {
+                                    navigator.push(GlobalAnimeSearchScreen(state.searchQuery ?: ""))
+                                },
+                                getNumberOfAnimeForCategory = { category ->
+                                    state.getAnimeCountForCategory(category)
+                                },
+                                displayMode = displayMode,
+                                columns = columns,
+                                showDownloadBadge = showDownloadBadge,
+                                downloadedAnimeIds = emptySet(),
+                                showUnseenBadge = showUnseenBadge,
+                                showLanguageBadge = showLanguageBadge,
+                                sourceLanguageByAnimeId = sourceLanguageByAnimeId,
+                                getItemsForCategory = { category ->
+                                    state.library[category] ?: emptyList()
+                                },
+                                showParentFilters = showParentFilters,
+                                showSubcategories = showSubcategoryTabs && topBarVisible,
+                                activeSubcategoryId = activeSubcategoryId,
+                                onSubcategorySelected = { activeSubcategoryId = it },
                             )
                         }
                     }
                 }
-            }
-        }
+
+                // Floating Horizontally Scrollable Category Bar (True Carousel with Auto-Centering)
+                val parentCategoryRowState = rememberLazyListState()
+                val subcategoryRowState = rememberLazyListState()
+
+                LaunchedEffect(screenModel.activeCategoryIndex, tabCategories.size, categoryBarCarouselStyle) {
+                    if (categoryBarCarouselStyle && tabCategories.isNotEmpty()) {
+                        val index = screenModel.activeCategoryIndex.coerceIn(0, tabCategories.lastIndex)
+                        val layoutInfo = parentCategoryRowState.layoutInfo
+                        val visibleItems = layoutInfo.visibleItemsInfo
+                        val viewportWidth = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
+                        val targetItem = visibleItems.firstOrNull { it.index == index }
+                        if (targetItem != null && viewportWidth > 0) {
+                            val offset = (viewportWidth - targetItem.size) / 2
+                            parentCategoryRowState.animateScrollToItem(index, -offset)
+                        } else {
+                            parentCategoryRowState.animateScrollToItem(index)
+                        }
+                    }
+                }
+
+                LaunchedEffect(activeSubcategoryIdOfActivePage, subcategories.size, categoryBarCarouselStyle) {
+                    if (categoryBarCarouselStyle && subcategories.isNotEmpty()) {
+                        val activeIndex = if (activeSubcategoryIdOfActivePage == null) {
+                            0
+                        } else {
+                            val idx = subcategories.indexOfFirst { it.id == activeSubcategoryIdOfActivePage }
+                            if (idx != -1) idx + 1 else 0
+                        }
+                        val layoutInfo = subcategoryRowState.layoutInfo
+                        val visibleItems = layoutInfo.visibleItemsInfo
+                        val viewportWidth = layoutInfo.viewportEndOffset - layoutInfo.viewportStartOffset
+                        val targetItem = visibleItems.firstOrNull { it.index == activeIndex }
+                        if (targetItem != null && viewportWidth > 0) {
+                            val offset = (viewportWidth - targetItem.size) / 2
+                            subcategoryRowState.animateScrollToItem(activeIndex, -offset)
+                        } else {
+                            subcategoryRowState.animateScrollToItem(activeIndex)
+                        }
+                    }
+                }
+
+                val fabBottomPadding = ((if (floatingBottomBar) (bottomBarHeight + bottomBarBottomMargin + 12) else (standardBottomBarHeight + standardBottomBarBottomMargin + 8)) + subTabsBottomMargin.coerceAtLeast(0)).dp
+
+                val activeSubTabPopup = LocalActiveSubTabPopup.current
+                val categoryBarVisible = !floatingBottomBar && showCategoryTabs && activeSubTabPopup == null && (
+                    (alwaysShowSubTabsLibrary || showCategoryBar || isCategoryBarPinned) &&
+                        state.searchQuery == null && state.selection.isEmpty() && !state.isLoading && !state.isLibraryEmpty
+                    )
+
+                val categoryBarTranslationY by animateFloatAsState(
+                    targetValue = if (categoryBarVisible) 0f else 150f,
+                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                    label = "categoryBarTranslationY",
+                )
+                val categoryBarAlpha by animateFloatAsState(
+                    targetValue = if (categoryBarVisible) 1f else 0f,
+                    animationSpec = tween(durationMillis = 150),
+                    label = "categoryBarAlpha",
+                )
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(start = 16.dp, end = 16.dp, bottom = fabBottomPadding)
+                        .wrapContentWidth()
+                        .graphicsLayer {
+                            translationY = categoryBarTranslationY
+                            alpha = categoryBarAlpha
+                        },
+                ) {
+                    if (categoryBarAlpha > 0.01f) {
+                        val editCategory = LocalEditCategory.current
+                        val syncControlsWithDockRadius by uiPreferences.syncControlsWithDockRadius().collectAsState()
+                        val bottomBarCornerRadius by uiPreferences.bottomBarCornerRadius().collectAsState()
+                        val bottomControlsCornerRadius by uiPreferences.bottomControlsCornerRadius().collectAsState()
+                        val effectiveCornerRadius = if (syncControlsWithDockRadius) bottomBarCornerRadius.dp else bottomControlsCornerRadius.dp
+                        GlassSurface(
+                            shape = RoundedCornerShape(effectiveCornerRadius),
+                            style = GlassDefaults.regularStyle(),
+                            isCategoryBar = false,
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                if (subcategories.isNotEmpty() && !kisaraShowSubcategoriesInMainBar) {
+                                    LazyRow(
+                                        state = subcategoryRowState,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        contentPadding = PaddingValues(horizontal = 4.dp),
+                                    ) {
+                                        item(key = "anime_sub_all") {
+                                            val allText = "All"
+                                            SubTabButton(
+                                                text = allText,
+                                                selected = activeSubcategoryIdOfActivePage == null,
+                                                carouselStyle = categoryBarCarouselStyle,
+                                                onLongClick = { activeParent?.let { editCategory(it) } },
+                                            ) {
+                                                activeSubcategoryId = null
+                                            }
+                                        }
+                                        items(subcategories, key = { it.id }) { sub ->
+                                            val subCount = state.getAnimeCountForCategory(sub) ?: 0
+                                            val subText = if (kisaraShowItemCountInTabs) "${sub.visualName} ($subCount)" else sub.visualName
+                                            SubTabButton(
+                                                text = subText,
+                                                selected = activeSubcategoryIdOfActivePage == sub.id,
+                                                carouselStyle = categoryBarCarouselStyle,
+                                                onLongClick = { editCategory(sub) },
+                                            ) {
+                                                activeSubcategoryId = if (activeSubcategoryId == sub.id) null else sub.id
+                                            }
+                                        }
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    LazyRow(
+                                        state = parentCategoryRowState,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        contentPadding = PaddingValues(horizontal = 4.dp),
+                                    ) {
+                                        itemsIndexed(tabCategories, key = { _, category -> category.id }) { index, category ->
+                                            val count = state.getAnimeCountForCategory(category) ?: 0
+                                            val text = if (kisaraShowItemCountInTabs) "${category.visualName} ($count)" else category.visualName
+                                            SubTabButton(
+                                                text = text,
+                                                selected = screenModel.activeCategoryIndex == index,
+                                                carouselStyle = categoryBarCarouselStyle,
+                                                onLongClick = { editCategory(category) },
+                                            ) {
+                                                screenModel.activeCategoryIndex = index
+                                                if (showParentFilters && !kisaraShowSubcategoriesInMainBar) {
+                                                    activeSubcategoryId = null
+                                                }
+                                            }
+                                        }
+                                    }
+
+                                    Icon(
+                                        imageVector = if (isCategoryBarPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                                        contentDescription = "Pin category bar",
+                                        modifier = Modifier
+                                            .padding(start = 4.dp)
+                                            .size(14.dp)
+                                            .clickable {
+                                                scope.launch {
+                                                    categoryBarPinnedPref.set(!isCategoryBarPinned)
+                                                }
+                                            },
+                                        tint = if (isCategoryBarPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
 
@@ -790,4 +790,3 @@ data object AnimeLibraryTab : Tab {
         }
     }
 }
-

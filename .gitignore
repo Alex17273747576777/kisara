@@ -31,8 +31,8 @@ app/standard/preview/*
 secrets.*
 sensitive.*
 
-# Volcados de registro de dispositivos reales: llevan rutas del usuario y la lista
-# de apps instaladas de una persona. No se versionan nunca. (ver commit 70f5ec5b)
+# Volcados de registro de dispositivos reales: contienen rutas del usuario y la lista
+# de apps instaladas de una persona concreta. No se versionan nunca.
 logcat_dump.txt
 logcat*.txt
 *.logcat

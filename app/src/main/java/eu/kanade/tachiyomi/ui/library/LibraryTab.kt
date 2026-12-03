@@ -11,7 +11,6 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,7 +66,6 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +94,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.Navigator
@@ -891,45 +890,71 @@ data object LibraryTab : Tab {
                             style = GlassDefaults.regularStyle(),
                             isCategoryBar = false,
                         ) {
-                        Column(
-                            modifier = Modifier
-                                .padding(horizontal = 8.dp, vertical = 6.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            // Subcategories Row (if present) - Rendered ABOVE Parent Categories (True Carousel)
-                            if (subcategories.isNotEmpty() && !kisaraShowSubcategoriesInMainBar) {
-                                LazyRow(
-                                    state = subcategoryRowState,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    contentPadding = PaddingValues(horizontal = 4.dp),
-                                ) {
-                                    // "All" button
-                                    item(key = "sub_all") {
-                                        val allCount = remember(activeParent, state.libraryData.favorites, childrenByParent, kisaraShowItemCountInTabs) {
-                                            if (kisaraShowItemCountInTabs && activeParent != null) {
-                                                val childCategories = childrenByParent[activeParent.id].orEmpty()
-                                                val allCategoryIds = listOf(activeParent.id) + childCategories.map { it.id }
-                                                state.libraryData.favorites.count { item ->
-                                                    item.libraryManga.categories.any { it in allCategoryIds }
+                            Column(
+                                modifier = Modifier
+                                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                // Subcategories Row (if present) - Rendered ABOVE Parent Categories (True Carousel)
+                                if (subcategories.isNotEmpty() && !kisaraShowSubcategoriesInMainBar) {
+                                    LazyRow(
+                                        state = subcategoryRowState,
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        contentPadding = PaddingValues(horizontal = 4.dp),
+                                    ) {
+                                        // "All" button
+                                        item(key = "sub_all") {
+                                            val allCount = remember(activeParent, state.libraryData.favorites, childrenByParent, kisaraShowItemCountInTabs) {
+                                                if (kisaraShowItemCountInTabs && activeParent != null) {
+                                                    val childCategories = childrenByParent[activeParent.id].orEmpty()
+                                                    val allCategoryIds = listOf(activeParent.id) + childCategories.map { it.id }
+                                                    state.libraryData.favorites.count { item ->
+                                                        item.libraryManga.categories.any { it in allCategoryIds }
+                                                    }
+                                                } else {
+                                                    0
                                                 }
-                                            } else {
-                                                0
+                                            }
+                                            val allText = if (kisaraShowItemCountInTabs) "All ($allCount)" else "All"
+                                            SubTabButton(
+                                                text = allText,
+                                                selected = activeSubcategoryIdOfActivePage == null,
+                                                carouselStyle = categoryBarCarouselStyle,
+                                                onLongClick = { activeParent?.let { editCategory(it) } },
+                                            ) {
+                                                if (showParentFilters) {
+                                                    activeSubcategoryId = null
+                                                } else {
+                                                    activeParent?.let { parent ->
+                                                        val actualIndex = state.categories.indexOfFirst { it.id == parent.id }
+                                                        if (actualIndex != -1) {
+                                                            LibraryTab.selectCategoryEvent.trySend(actualIndex)
+                                                        }
+                                                    }
+                                                }
                                             }
                                         }
-                                        val allText = if (kisaraShowItemCountInTabs) "All ($allCount)" else "All"
-                                        SubTabButton(
-                                            text = allText,
-                                            selected = activeSubcategoryIdOfActivePage == null,
-                                            carouselStyle = categoryBarCarouselStyle,
-                                            onLongClick = { activeParent?.let { editCategory(it) } },
-                                        ) {
-                                            if (showParentFilters) {
-                                                activeSubcategoryId = null
-                                            } else {
-                                                activeParent?.let { parent ->
-                                                    val actualIndex = state.categories.indexOfFirst { it.id == parent.id }
+                                        items(subcategories, key = { it.id }) { sub ->
+                                            val subCount = remember(sub, state, kisaraShowItemCountInTabs) {
+                                                if (kisaraShowItemCountInTabs) {
+                                                    state.getItemCountForCategory(sub, force = true)
+                                                } else {
+                                                    0
+                                                }
+                                            }
+                                            val subText = if (kisaraShowItemCountInTabs) "${sub.visualName} ($subCount)" else sub.visualName
+                                            SubTabButton(
+                                                text = subText,
+                                                selected = activeSubcategoryIdOfActivePage == sub.id,
+                                                carouselStyle = categoryBarCarouselStyle,
+                                                onLongClick = { editCategory(sub) },
+                                            ) {
+                                                if (showParentFilters) {
+                                                    activeSubcategoryId = if (activeSubcategoryId == sub.id) null else sub.id
+                                                } else {
+                                                    val actualIndex = state.categories.indexOfFirst { it.id == sub.id }
                                                     if (actualIndex != -1) {
                                                         LibraryTab.selectCategoryEvent.trySend(actualIndex)
                                                     }
@@ -937,272 +962,246 @@ data object LibraryTab : Tab {
                                             }
                                         }
                                     }
-                                    items(subcategories, key = { it.id }) { sub ->
-                                        val subCount = remember(sub, state, kisaraShowItemCountInTabs) {
-                                            if (kisaraShowItemCountInTabs) {
-                                                state.getItemCountForCategory(sub, force = true)
-                                            } else {
-                                                0
+                                }
+
+                                // Parent Categories Row (with Pin on the right) (True Carousel)
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    LazyRow(
+                                        state = parentCategoryRowState,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        contentPadding = PaddingValues(horizontal = 4.dp),
+                                    ) {
+                                        itemsIndexed(tabCategories, key = { _, category -> category.id }) { index, category ->
+                                            val count = remember(category, state.libraryData.favorites, childrenByParent, kisaraShowItemCountInTabs) {
+                                                if (kisaraShowItemCountInTabs) {
+                                                    val childCategories = childrenByParent[category.id].orEmpty()
+                                                    if (childCategories.isEmpty()) {
+                                                        state.getItemCountForCategory(category, force = true)?.toInt() ?: 0
+                                                    } else {
+                                                        val allCategoryIds = listOf(category.id) + childCategories.map { it.id }
+                                                        state.libraryData.favorites.count { item ->
+                                                            item.libraryManga.categories.any { it in allCategoryIds }
+                                                        }
+                                                    }
+                                                } else {
+                                                    0
+                                                }
                                             }
-                                        }
-                                        val subText = if (kisaraShowItemCountInTabs) "${sub.visualName} ($subCount)" else sub.visualName
-                                        SubTabButton(
-                                            text = subText,
-                                            selected = activeSubcategoryIdOfActivePage == sub.id,
-                                            carouselStyle = categoryBarCarouselStyle,
-                                            onLongClick = { editCategory(sub) },
-                                        ) {
-                                            if (showParentFilters) {
-                                                activeSubcategoryId = if (activeSubcategoryId == sub.id) null else sub.id
-                                            } else {
-                                                val actualIndex = state.categories.indexOfFirst { it.id == sub.id }
+                                            val text = if (kisaraShowItemCountInTabs) "${category.visualName} ($count)" else category.visualName
+                                            SubTabButton(
+                                                text = text,
+                                                selected = if (showParentFilters && !kisaraShowSubcategoriesInMainBar) {
+                                                    val activeParentId = state.categories.getOrNull(state.activeCategoryIndex)?.let {
+                                                        if (it.parentId == null) it.id else it.parentId
+                                                    }
+                                                    category.id == activeParentId
+                                                } else {
+                                                    state.activeCategoryIndex == index
+                                                },
+                                                carouselStyle = categoryBarCarouselStyle,
+                                                onLongClick = { editCategory(category) },
+                                            ) {
+                                                val actualIndex = state.categories.indexOfFirst { it.id == category.id }
                                                 if (actualIndex != -1) {
                                                     LibraryTab.selectCategoryEvent.trySend(actualIndex)
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            // Parent Categories Row (with Pin on the right) (True Carousel)
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                LazyRow(
-                                    state = parentCategoryRowState,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    contentPadding = PaddingValues(horizontal = 4.dp),
-                                ) {
-                                    itemsIndexed(tabCategories, key = { _, category -> category.id }) { index, category ->
-                                        val count = remember(category, state.libraryData.favorites, childrenByParent, kisaraShowItemCountInTabs) {
-                                            if (kisaraShowItemCountInTabs) {
-                                                val childCategories = childrenByParent[category.id].orEmpty()
-                                                if (childCategories.isEmpty()) {
-                                                    state.getItemCountForCategory(category, force = true)?.toInt() ?: 0
-                                                } else {
-                                                    val allCategoryIds = listOf(category.id) + childCategories.map { it.id }
-                                                    state.libraryData.favorites.count { item ->
-                                                        item.libraryManga.categories.any { it in allCategoryIds }
+                                                    if (showParentFilters && !kisaraShowSubcategoriesInMainBar) {
+                                                        activeSubcategoryId = null
                                                     }
                                                 }
-                                            } else {
-                                                0
-                                            }
-                                        }
-                                        val text = if (kisaraShowItemCountInTabs) "${category.visualName} ($count)" else category.visualName
-                                        SubTabButton(
-                                            text = text,
-                                            selected = if (showParentFilters && !kisaraShowSubcategoriesInMainBar) {
-                                                val activeParentId = state.categories.getOrNull(state.activeCategoryIndex)?.let {
-                                                    if (it.parentId == null) it.id else it.parentId
-                                                }
-                                                category.id == activeParentId
-                                            } else {
-                                                state.activeCategoryIndex == index
-                                            },
-                                            carouselStyle = categoryBarCarouselStyle,
-                                            onLongClick = { editCategory(category) },
-                                        ) {
-                                            val actualIndex = state.categories.indexOfFirst { it.id == category.id }
-                                            if (actualIndex != -1) {
-                                                LibraryTab.selectCategoryEvent.trySend(actualIndex)
-                                                if (showParentFilters && !kisaraShowSubcategoriesInMainBar) {
-                                                    activeSubcategoryId = null
-                                                }
                                             }
                                         }
                                     }
-                                }
 
-                                // Pin button on the right (tiny & zero padding space)
-                                androidx.compose.material3.Icon(
-                                    imageVector = if (isCategoryBarPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-                                    contentDescription = "Pin category bar",
-                                    modifier = Modifier
-                                        .padding(start = 4.dp)
-                                        .size(14.dp)
-                                        .clickable {
-                                            scope.launch {
-                                                categoryBarPinnedPref.set(!isCategoryBarPinned)
-                                            }
-                                        },
-                                    tint = if (isCategoryBarPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                                    // Pin button on the right (tiny & zero padding space)
+                                    androidx.compose.material3.Icon(
+                                        imageVector = if (isCategoryBarPinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
+                                        contentDescription = "Pin category bar",
+                                        modifier = Modifier
+                                            .padding(start = 4.dp)
+                                            .size(14.dp)
+                                            .clickable {
+                                                scope.launch {
+                                                    categoryBarPinnedPref.set(!isCategoryBarPinned)
+                                                }
+                                            },
+                                        tint = if (isCategoryBarPinned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }
                 }
-            }
 
-            val onDismissRequest = screenModel::closeDialog
-            when (val dialog = state.dialog) {
-                is LibraryScreenModel.Dialog.SettingsSheet -> run {
-                    val activeCategoryForSettings = if (activeSubcategoryId != null) {
-                        state.libraryData.categories.find { it.id == activeSubcategoryId } ?: state.activeCategory
-                    } else {
-                        state.activeCategory
-                    }
-                    LibrarySettingsDialog(
-                        onDismissRequest = onDismissRequest,
-                        screenModel = settingsScreenModel,
-                        category = activeCategoryForSettings,
-                        // SY -->
-                        hasCategories = state.libraryData.categories.fastAny { !it.isSystemCategory },
-                        // SY <--
-                        // KMK -->
-                        categories = state.libraryData.categories.filterNot(Category::isSystemCategory),
-                        // KMK <--
-                    )
-                }
-                is LibraryScreenModel.Dialog.ChangeCategory -> {
-                    val targetManga = dialog.manga.firstOrNull()
-                    ChangeCategoryDialog(
-                        initialSelection = dialog.initialSelection,
-                        onDismissRequest = onDismissRequest,
-                        onEditCategories = {
+                val onDismissRequest = screenModel::closeDialog
+                when (val dialog = state.dialog) {
+                    is LibraryScreenModel.Dialog.SettingsSheet -> run {
+                        val activeCategoryForSettings = if (activeSubcategoryId != null) {
+                            state.libraryData.categories.find { it.id == activeSubcategoryId } ?: state.activeCategory
+                        } else {
+                            state.activeCategory
+                        }
+                        LibrarySettingsDialog(
+                            onDismissRequest = onDismissRequest,
+                            screenModel = settingsScreenModel,
+                            category = activeCategoryForSettings,
+                            // SY -->
+                            hasCategories = state.libraryData.categories.fastAny { !it.isSystemCategory },
+                            // SY <--
                             // KMK -->
-                            // screenModel.clearSelection()
+                            categories = state.libraryData.categories.filterNot(Category::isSystemCategory),
                             // KMK <--
-                            navigator.push(CategoryScreen())
-                        },
-                        onConfirm = { include, exclude ->
-                            screenModel.clearSelection()
-                            screenModel.setMangaCategories(dialog.manga, include, exclude)
-                        },
-                        onDuplicateCheck = {
-                            onDismissRequest()
-                            navigator.push(DuplicateMangaScreen(dialog.manga.map { it.id }))
-                        },
-                        onDeleteManga = {
-                            screenModel.removeMangas(dialog.manga, deleteFromLibrary = true, deleteChapters = false)
-                        },
-                        manga = targetManga,
-                        onOpenTrackerSearch = {
-                            if (targetManga != null) {
+                        )
+                    }
+                    is LibraryScreenModel.Dialog.ChangeCategory -> {
+                        val targetManga = dialog.manga.firstOrNull()
+                        ChangeCategoryDialog(
+                            initialSelection = dialog.initialSelection,
+                            onDismissRequest = onDismissRequest,
+                            onEditCategories = {
+                                // KMK -->
+                                // screenModel.clearSelection()
+                                // KMK <--
+                                navigator.push(CategoryScreen())
+                            },
+                            onConfirm = { include, exclude ->
+                                screenModel.clearSelection()
+                                screenModel.setMangaCategories(dialog.manga, include, exclude)
+                            },
+                            onDuplicateCheck = {
                                 onDismissRequest()
-                                navigator.push(eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialogHomeScreen(mangaId = targetManga.id, mangaTitle = targetManga.title, sourceId = targetManga.source))
-                            }
-                        },
-                    )
+                                navigator.push(DuplicateMangaScreen(dialog.manga.map { it.id }))
+                            },
+                            onDeleteManga = {
+                                screenModel.removeMangas(dialog.manga, deleteFromLibrary = true, deleteChapters = false)
+                            },
+                            manga = targetManga,
+                            onOpenTrackerSearch = {
+                                if (targetManga != null) {
+                                    onDismissRequest()
+                                    navigator.push(eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialogHomeScreen(mangaId = targetManga.id, mangaTitle = targetManga.title, sourceId = targetManga.source))
+                                }
+                            },
+                        )
+                    }
+                    is LibraryScreenModel.Dialog.DeleteManga -> {
+                        DeleteLibraryMangaDialog(
+                            containsLocalManga = dialog.manga.any(Manga::isLocal),
+                            onDismissRequest = onDismissRequest,
+                            onConfirm = { deleteManga, deleteChapter ->
+                                screenModel.removeMangas(dialog.manga, deleteManga, deleteChapter)
+                                screenModel.clearSelection()
+                            },
+                        )
+                    }
+                    // SY -->
+                    LibraryScreenModel.Dialog.SyncFavoritesWarning -> {
+                        SyncFavoritesWarningDialog(
+                            onDismissRequest = onDismissRequest,
+                            onAccept = {
+                                onDismissRequest()
+                                screenModel.onAcceptSyncWarning()
+                            },
+                        )
+                    }
+                    LibraryScreenModel.Dialog.SyncFavoritesConfirm -> {
+                        SyncFavoritesConfirmDialog(
+                            onDismissRequest = onDismissRequest,
+                            onAccept = {
+                                onDismissRequest()
+                                screenModel.runSync()
+                            },
+                        )
+                    }
+                    is LibraryScreenModel.Dialog.RecommendationSearchSheet -> {
+                        RecommendationSearchBottomSheetDialog(
+                            onDismissRequest = onDismissRequest,
+                            onSearchRequest = {
+                                onDismissRequest()
+                                screenModel.clearSelection()
+                                screenModel.runRecommendationSearch(dialog.manga)
+                            },
+                        )
+                    }
+                    // SY <--
+                    null -> {}
                 }
-                is LibraryScreenModel.Dialog.DeleteManga -> {
-                    DeleteLibraryMangaDialog(
-                        containsLocalManga = dialog.manga.any(Manga::isLocal),
-                        onDismissRequest = onDismissRequest,
-                        onConfirm = { deleteManga, deleteChapter ->
-                            screenModel.removeMangas(dialog.manga, deleteManga, deleteChapter)
-                            screenModel.clearSelection()
-                        },
-                    )
-                }
+
                 // SY -->
-                LibraryScreenModel.Dialog.SyncFavoritesWarning -> {
-                    SyncFavoritesWarningDialog(
-                        onDismissRequest = onDismissRequest,
-                        onAccept = {
-                            onDismissRequest()
-                            screenModel.onAcceptSyncWarning()
-                        },
-                    )
+                SyncFavoritesProgressDialog(
+                    status = screenModel.favoritesSync.status.collectAsStateWithLifecycle().value,
+                    setStatusIdle = { screenModel.favoritesSync.status.value = FavoritesSyncStatus.Idle },
+                    openManga = { navigator.push(MangaScreen(it)) },
+                )
+
+                RecommendationSearchProgressDialog(
+                    status = screenModel.recommendationSearch.status.collectAsStateWithLifecycle().value,
+                    setStatusIdle = { screenModel.recommendationSearch.status.value = SearchStatus.Idle },
+                    setStatusCancelling = { screenModel.recommendationSearch.status.value = SearchStatus.Cancelling },
+                )
+                // SY <--
+
+                BackHandler(enabled = state.selectionMode || state.searchQuery != null) {
+                    when {
+                        state.selectionMode -> screenModel.clearSelection()
+                        state.searchQuery != null -> screenModel.search(null)
+                    }
                 }
-                LibraryScreenModel.Dialog.SyncFavoritesConfirm -> {
-                    SyncFavoritesConfirmDialog(
-                        onDismissRequest = onDismissRequest,
-                        onAccept = {
-                            onDismissRequest()
-                            screenModel.runSync()
-                        },
-                    )
+
+                LaunchedEffect(Unit) {
+                    HomeScreen.showBottomNav(true)
+                    androidx.compose.runtime.snapshotFlow { state.selectionMode to state.selection.size }.collect { (selectionMode, size) ->
+                        HomeScreen.showBottomNav(!selectionMode && size == 0)
+                    }
                 }
-                is LibraryScreenModel.Dialog.RecommendationSearchSheet -> {
-                    RecommendationSearchBottomSheetDialog(
-                        onDismissRequest = onDismissRequest,
-                        onSearchRequest = {
-                            onDismissRequest()
-                            screenModel.clearSelection()
-                            screenModel.runRecommendationSearch(dialog.manga)
-                        },
-                    )
+
+                LaunchedEffect(state.isLoading) {
+                    if (!state.isLoading) {
+                        (context as? MainActivity)?.ready = true
+
+                        // AM (DISCORD) -->
+                        with(DiscordRPCService) {
+                            discordScope.launchIO { setScreen(context, DiscordScreen.LIBRARY) }
+                        }
+                        // <-- AM (DISCORD)
+                    }
+                }
+
+                // SY -->
+                val recSearchState by screenModel.recommendationSearch.status.collectAsStateWithLifecycle()
+                LaunchedEffect(recSearchState) {
+                    when (val current = recSearchState) {
+                        is SearchStatus.Finished.WithResults -> {
+                            RecommendsScreen.Args.MergedSourceMangas(current.results)
+                                .let(::RecommendsScreen)
+                                .let(navigator::push)
+
+                            screenModel.recommendationSearch.status.value = SearchStatus.Idle
+                        }
+                        is SearchStatus.Finished.WithoutResults -> {
+                            context.toast(SYMR.strings.rec_no_results)
+                            screenModel.recommendationSearch.status.value = SearchStatus.Idle
+                        }
+                        is SearchStatus.Cancelling -> {
+                            screenModel.cancelRecommendationSearch()
+                            screenModel.recommendationSearch.status.value = SearchStatus.Idle
+                        }
+                        else -> {}
+                    }
                 }
                 // SY <--
-                null -> {}
-            }
 
-            // SY -->
-            SyncFavoritesProgressDialog(
-                status = screenModel.favoritesSync.status.collectAsStateWithLifecycle().value,
-                setStatusIdle = { screenModel.favoritesSync.status.value = FavoritesSyncStatus.Idle },
-                openManga = { navigator.push(MangaScreen(it)) },
-            )
-
-            RecommendationSearchProgressDialog(
-                status = screenModel.recommendationSearch.status.collectAsStateWithLifecycle().value,
-                setStatusIdle = { screenModel.recommendationSearch.status.value = SearchStatus.Idle },
-                setStatusCancelling = { screenModel.recommendationSearch.status.value = SearchStatus.Cancelling },
-            )
-            // SY <--
-
-            BackHandler(enabled = state.selectionMode || state.searchQuery != null) {
-                when {
-                    state.selectionMode -> screenModel.clearSelection()
-                    state.searchQuery != null -> screenModel.search(null)
+                LaunchedEffect(Unit) {
+                    launch { queryEvent.receiveAsFlow().collect(screenModel::search) }
+                    launch { requestSettingsSheetEvent.receiveAsFlow().collectLatest { screenModel.showSettingsDialog() } }
                 }
-            }
-
-            LaunchedEffect(Unit) {
-                HomeScreen.showBottomNav(true)
-                androidx.compose.runtime.snapshotFlow { state.selectionMode to state.selection.size }.collect { (selectionMode, size) ->
-                    HomeScreen.showBottomNav(!selectionMode && size == 0)
-                }
-            }
-
-            LaunchedEffect(state.isLoading) {
-                if (!state.isLoading) {
-                    (context as? MainActivity)?.ready = true
-
-                    // AM (DISCORD) -->
-                    with(DiscordRPCService) {
-                        discordScope.launchIO { setScreen(context, DiscordScreen.LIBRARY) }
-                    }
-                    // <-- AM (DISCORD)
-                }
-            }
-
-            // SY -->
-            val recSearchState by screenModel.recommendationSearch.status.collectAsStateWithLifecycle()
-            LaunchedEffect(recSearchState) {
-                when (val current = recSearchState) {
-                    is SearchStatus.Finished.WithResults -> {
-                        RecommendsScreen.Args.MergedSourceMangas(current.results)
-                            .let(::RecommendsScreen)
-                            .let(navigator::push)
-
-                        screenModel.recommendationSearch.status.value = SearchStatus.Idle
-                    }
-                    is SearchStatus.Finished.WithoutResults -> {
-                        context.toast(SYMR.strings.rec_no_results)
-                        screenModel.recommendationSearch.status.value = SearchStatus.Idle
-                    }
-                    is SearchStatus.Cancelling -> {
-                        screenModel.cancelRecommendationSearch()
-                        screenModel.recommendationSearch.status.value = SearchStatus.Idle
-                    }
-                    else -> {}
-                }
-            }
-            // SY <--
-
-            LaunchedEffect(Unit) {
-                launch { queryEvent.receiveAsFlow().collect(screenModel::search) }
-                launch { requestSettingsSheetEvent.receiveAsFlow().collectLatest { screenModel.showSettingsDialog() } }
             }
         }
     }
-}
 
     // For invoking search from other screen
     private val queryEvent = Channel<String>()

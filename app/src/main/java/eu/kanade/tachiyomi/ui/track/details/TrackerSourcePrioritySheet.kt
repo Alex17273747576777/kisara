@@ -62,8 +62,11 @@ fun TrackerSourcePrioritySheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var currentPriorityList by remember(prioritizedSourceIds) {
         mutableStateOf(
-            if (prioritizedSourceIds.isNotEmpty()) prioritizedSourceIds
-            else allInstalledSources.take(5).map { it.id }
+            if (prioritizedSourceIds.isNotEmpty()) {
+                prioritizedSourceIds
+            } else {
+                allInstalledSources.take(5).map { it.id }
+            },
         )
     }
     var isAddingSource by remember { mutableStateOf(false) }
@@ -128,8 +131,11 @@ fun TrackerSourcePrioritySheet(
                                     onDismissRequest()
                                 },
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isActive) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
-                                else MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f),
+                                containerColor = if (isActive) {
+                                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.35f)
+                                },
                             ),
                         ) {
                             Row(

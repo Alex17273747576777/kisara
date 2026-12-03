@@ -109,7 +109,11 @@ class GetTrackerRecommendations(
                 MediaType.MANGA -> {
                     val libraryMangas = getLibraryManga.await()
                     for (manga in libraryMangas.take(20)) {
-                        val tracks = try { getTracks.await(manga.id) } catch (_: Exception) { emptyList() }
+                        val tracks = try {
+                            getTracks.await(manga.id)
+                        } catch (_: Exception) {
+                            emptyList()
+                        }
                         val alTrack = tracks.find { it.trackerId == TrackerManager.ANILIST && it.remoteId > 0 }
                         if (alTrack != null) trackedMediaIds.add(alTrack.remoteId)
                     }
@@ -120,7 +124,11 @@ class GetTrackerRecommendations(
                         val getAnimeTracks = Injekt.get<tachiyomi.domain.track.anime.interactor.GetAnimeTracks>()
                         val libraryAnime = getLibraryAnime.await()
                         for (anime in libraryAnime.take(20)) {
-                            val tracks = try { getAnimeTracks.await(anime.id) } catch (_: Exception) { emptyList() }
+                            val tracks = try {
+                                getAnimeTracks.await(anime.id)
+                            } catch (_: Exception) {
+                                emptyList()
+                            }
                             val alTrack = tracks.find { it.trackerId == TrackerManager.ANILIST && it.remoteId > 0 }
                             if (alTrack != null) trackedMediaIds.add(alTrack.remoteId)
                         }

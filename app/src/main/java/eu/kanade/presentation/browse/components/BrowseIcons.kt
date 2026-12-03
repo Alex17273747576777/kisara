@@ -350,7 +350,9 @@ internal fun Extension.getIcon(density: Int = DisplayMetrics.DENSITY_DEFAULT): S
                         } catch (_: Exception) {
                             null
                         }
-                    } else null
+                    } else {
+                        null
+                    }
                 } else {
                     null
                 }

@@ -9,8 +9,8 @@ import eu.kanade.domain.extension.anime.interactor.GetAnimeExtensionsByType
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.components.SEARCH_DEBOUNCE_MILLIS
 import eu.kanade.tachiyomi.extension.anime.AnimeExtensionManager
-import eu.kanade.tachiyomi.extension.anime.toInstalledAnimeExtensionPkgName
 import eu.kanade.tachiyomi.extension.anime.model.AnimeExtension
+import eu.kanade.tachiyomi.extension.anime.toInstalledAnimeExtensionPkgName
 import eu.kanade.tachiyomi.extension.model.Extension
 import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionUiModel
@@ -198,12 +198,16 @@ class AnimeExtensionsScreenModel(
     fun uninstallExtension(extension: Extension) {
         screenModelScope.launchIO {
             val targetPkg = extension.pkgName.toInstalledAnimeExtensionPkgName()
-            val installed = extensionManager.installedExtensionsFlow.first().find { 
-                it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == targetPkg 
+            val installed = extensionManager.installedExtensionsFlow.first().find {
+                it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == targetPkg
             }
-            val untrusted = if (installed == null) extensionManager.untrustedExtensionsFlow.first().find { 
-                it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == targetPkg 
-            } else null
+            val untrusted = if (installed == null) {
+                extensionManager.untrustedExtensionsFlow.first().find {
+                    it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == targetPkg
+                }
+            } else {
+                null
+            }
             val target = installed ?: untrusted
             if (target != null) {
                 extensionManager.uninstallExtension(target)
@@ -217,8 +221,8 @@ class AnimeExtensionsScreenModel(
             if (availableExt != null && !extension.isShared) {
                 sideloadExtension(availableExt.toUnifiedExtension())
             } else {
-                val installed = extensionManager.installedExtensionsFlow.first().find { 
-                    it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == extension.pkgName.toInstalledAnimeExtensionPkgName() 
+                val installed = extensionManager.installedExtensionsFlow.first().find {
+                    it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == extension.pkgName.toInstalledAnimeExtensionPkgName()
                 }
                 installed?.let {
                     updateExtension(it)
@@ -236,8 +240,8 @@ class AnimeExtensionsScreenModel(
     fun trustExtension(extension: Extension.Untrusted) {
         screenModelScope.launchIO {
             val targetPkg = extension.pkgName.toInstalledAnimeExtensionPkgName()
-            extensionManager.untrustedExtensionsFlow.first().find { 
-                it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == targetPkg 
+            extensionManager.untrustedExtensionsFlow.first().find {
+                it.pkgName == extension.pkgName || it.pkgName.toInstalledAnimeExtensionPkgName() == targetPkg
             }?.let {
                 extensionManager.trust(it)
             }
@@ -415,4 +419,3 @@ class AnimeExtensionsScreenModel(
         preferences.sourceTagMappings().set(currentMappings)
     }
 }
-

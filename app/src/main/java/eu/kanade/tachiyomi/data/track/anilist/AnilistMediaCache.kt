@@ -1,9 +1,9 @@
 package eu.kanade.tachiyomi.data.track.anilist
 
 import android.content.Context
+import eu.kanade.tachiyomi.data.track.anilist.dto.ALSearchItem
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
-import eu.kanade.tachiyomi.data.track.anilist.dto.ALSearchItem
 import uy.kohesive.injekt.injectLazy
 
 // KMK -->

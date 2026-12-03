@@ -179,4 +179,3 @@ val playerRippleConfiguration
 val LocalIsAuroraTheme = androidx.compose.runtime.staticCompositionLocalOf { false }
 val LocalIsEInkMode = androidx.compose.runtime.staticCompositionLocalOf { false }
 val LocalIsDefaultAppUiFont = androidx.compose.runtime.staticCompositionLocalOf { true }
-

@@ -15,8 +15,6 @@ import tachiyomi.domain.manga.model.MangaCover
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
-
-
 // TODO: move these into the domain model
 val Manga.readingMode: Long
     get() = viewerFlags and ReadingMode.MASK.toLong()

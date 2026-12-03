@@ -47,6 +47,28 @@ jobs:
       - name: Code format check
         run: ./gradlew spotlessCheck
 
+      - name: Unit tests
+        # `:app:testDebugUnitTest` devuelve BUILD SUCCESSFUL sin ejecutar los 61 tests de `:domain`
+        # (medido el 2026-12-03). Se enumeran los módulos explícitamente en vez de usar `test`:
+        # la tarea agregada lanza las 15 variantes de `:app` (alpha, benchmark, foss, preview,
+        # release, releaseTest...) y en CI eso son decenas de minutos y varios GB para nada.
+        run: >
+          ./gradlew
+          :app:testDebugUnitTest
+          :domain:testDebugUnitTest
+          :data:testDebugUnitTest
+          :presentation-core:testDebugUnitTest
+          :presentation-widget:testDebugUnitTest
+          :source-api:testDebugUnitTest
+          :source-local:testDebugUnitTest
+          :core:common:testDebugUnitTest
+          :core:archive:testDebugUnitTest
+          :core-metadata:testDebugUnitTest
+          -Penable-updater --no-configuration-cache
+
+      - name: Comprobar que ningún módulo se queda sin ejecutar sus tests
+        run: python3 scripts/comprobar_tests.py
+
       - name: Build Kisara Preview APK
         run: |
           FLAGS="-Penable-updater --no-configuration-cache"

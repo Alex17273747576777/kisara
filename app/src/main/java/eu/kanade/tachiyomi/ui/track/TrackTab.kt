@@ -108,6 +108,7 @@ import eu.kanade.tachiyomi.data.track.mangaupdates.dto.MUPublisherRecord
 import eu.kanade.tachiyomi.data.track.mangaupdates.dto.MURecord
 import eu.kanade.tachiyomi.data.track.mangaupdates.dto.MUReviewRecord
 import eu.kanade.tachiyomi.data.track.myanimelist.dto.MALMediaItem
+import eu.kanade.tachiyomi.network.NetworkHelper
 import eu.kanade.tachiyomi.ui.browse.source.globalsearch.GlobalSearchScreen
 import eu.kanade.tachiyomi.ui.track.anilist.AnilistHomeScreen
 import eu.kanade.tachiyomi.ui.track.anilist.AnilistMyListScreen
@@ -129,7 +130,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
-import eu.kanade.tachiyomi.network.NetworkHelper
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold

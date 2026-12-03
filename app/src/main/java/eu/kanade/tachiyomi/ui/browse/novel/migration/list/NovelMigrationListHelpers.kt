@@ -97,4 +97,3 @@ internal fun selectNovelMigrationSearchCandidate(
         candidates.minByOrNull { it.sourceIndex }
     }
 }
-

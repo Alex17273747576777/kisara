@@ -59,9 +59,9 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
-import tachiyomi.core.common.preference.mapAsCheckboxState
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import tachiyomi.core.common.preference.mapAsCheckboxState
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.source.model.SavedSearch
 import tachiyomi.domain.source.novel.model.StubNovelSource

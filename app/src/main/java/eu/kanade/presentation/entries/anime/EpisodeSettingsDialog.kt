@@ -265,42 +265,42 @@ internal fun SetAsDefaultDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-            OutlinedButton(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(16.dp),
-                onClick = onDismissRequest,
-            ) {
-                Text(text = stringResource(MR.strings.action_cancel))
+                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(16.dp),
+                    onClick = onDismissRequest,
+                ) {
+                    Text(text = stringResource(MR.strings.action_cancel))
+                }
+                Button(
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(16.dp),
+                    onClick = {
+                        onConfirmed(optionalChecked)
+                        onDismissRequest()
+                    },
+                ) {
+                    Text(text = stringResource(MR.strings.action_ok))
+                }
             }
-            Button(
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(16.dp),
-                onClick = {
-                    onConfirmed(optionalChecked)
-                    onDismissRequest()
-                },
-            ) {
-                Text(text = stringResource(MR.strings.action_ok))
-            }
-        }
-    },
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        },
     ) {
-        Text(
-            text = stringResource(MR.strings.confirm_set_chapter_settings),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colorScheme.onSurfaceVariant,
-        )
-
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-            border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.2f)),
+        Column(
             modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Text(
+                text = stringResource(MR.strings.confirm_set_chapter_settings),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colorScheme.onSurfaceVariant,
+            )
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                border = BorderStroke(1.dp, colorScheme.outlineVariant.copy(alpha = 0.2f)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)) {
                     LabeledCheckbox(
                         label = stringResource(KMR.strings.also_set_episode_settings_for_library),

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -95,10 +96,9 @@ import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.presentation.components.GlassDefaults
 import eu.kanade.presentation.components.GlassSurface
 import eu.kanade.presentation.components.PillActionButton
-import eu.kanade.tachiyomi.data.coil.staticBlur
 import eu.kanade.presentation.entries.components.ItemCover
-import androidx.compose.foundation.shape.RoundedCornerShape
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.coil.staticBlur
 import eu.kanade.tachiyomi.source.model.SManga
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import org.intellij.markdown.MarkdownElementTypes
@@ -258,84 +258,84 @@ fun MangaActionRow(
                 .fillMaxWidth()
                 .padding(horizontal = 8.dp, vertical = 10.dp),
         ) {
-        MangaActionButton(
-            title = if (favorite) {
-                stringResource(MR.strings.in_library)
-            } else {
-                stringResource(MR.strings.add_to_library)
-            },
-            icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-            color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
-            onClick = onAddToLibraryClicked,
-            onLongClick = onEditCategory,
-        )
-        MangaActionButton(
-            title = when (nextUpdateDays) {
-                null -> stringResource(MR.strings.not_applicable)
-                0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
-                // KMK -->
-                FetchInterval.MANUAL_DISABLE -> stringResource(MR.strings.disabled)
+            MangaActionButton(
+                title = if (favorite) {
+                    stringResource(MR.strings.in_library)
+                } else {
+                    stringResource(MR.strings.add_to_library)
+                },
+                icon = if (favorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                color = if (favorite) MaterialTheme.colorScheme.primary else defaultActionButtonColor,
+                onClick = onAddToLibraryClicked,
+                onLongClick = onEditCategory,
+            )
+            MangaActionButton(
+                title = when (nextUpdateDays) {
+                    null -> stringResource(MR.strings.not_applicable)
+                    0 -> stringResource(MR.strings.manga_interval_expected_update_soon)
+                    // KMK -->
+                    FetchInterval.MANUAL_DISABLE -> stringResource(MR.strings.disabled)
+                    // KMK <--
+                    else -> pluralStringResource(
+                        MR.plurals.day,
+                        count = nextUpdateDays,
+                        nextUpdateDays,
+                    )
+                },
+                icon = Icons.Default.HourglassEmpty
+                    // KMK -->
+                    .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
+                    ?: Icons.Default.HourglassDisabled,
                 // KMK <--
-                else -> pluralStringResource(
-                    MR.plurals.day,
-                    count = nextUpdateDays,
-                    nextUpdateDays,
+                color = if (isUserIntervalMode ||
+                    // KMK -->
+                    nextUpdateDays?.let { it <= 1 } == true
+                    // KMK <--
+                ) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    defaultActionButtonColor
+                },
+                onClick = { onEditIntervalClicked?.invoke() },
+            )
+            MangaActionButton(
+                title = if (trackingCount == 0) {
+                    stringResource(MR.strings.manga_tracking_tab)
+                } else {
+                    pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
+                },
+                icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
+                color = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
+                onClick = onTrackingClicked,
+            )
+            if (onWebViewClicked != null) {
+                MangaActionButton(
+                    title = stringResource(MR.strings.action_web_view),
+                    icon = Icons.Outlined.Public,
+                    color = MaterialTheme.colorScheme.primary, // KMK: defaultActionButtonColor
+                    onClick = onWebViewClicked,
+                    onLongClick = onWebViewLongClicked,
                 )
-            },
-            icon = Icons.Default.HourglassEmpty
-                // KMK -->
-                .takeIf { nextUpdateDays != FetchInterval.MANUAL_DISABLE }
-                ?: Icons.Default.HourglassDisabled,
+            }
+            // SY -->
+            if (onMergeClicked != null) {
+                MangaActionButton(
+                    title = stringResource(SYMR.strings.merge),
+                    icon = Icons.AutoMirrored.Outlined.CallMerge,
+                    color = MaterialTheme.colorScheme.primary, // KMK: defaultActionButtonColor
+                    onClick = onMergeClicked,
+                )
+            }
+            // SY <--
+            if (duplicateCount > 0) {
+                MangaActionButton(
+                    title = stringResource(KMR.strings.label_duplicate),
+                    icon = Icons.Outlined.ContentCopy,
+                    color = MaterialTheme.colorScheme.primary,
+                    onClick = onDuplicateClicked,
+                )
+            }
             // KMK <--
-            color = if (isUserIntervalMode ||
-                // KMK -->
-                nextUpdateDays?.let { it <= 1 } == true
-                // KMK <--
-            ) {
-                MaterialTheme.colorScheme.primary
-            } else {
-                defaultActionButtonColor
-            },
-            onClick = { onEditIntervalClicked?.invoke() },
-        )
-        MangaActionButton(
-            title = if (trackingCount == 0) {
-                stringResource(MR.strings.manga_tracking_tab)
-            } else {
-                pluralStringResource(MR.plurals.num_trackers, count = trackingCount, trackingCount)
-            },
-            icon = if (trackingCount == 0) Icons.Outlined.Sync else Icons.Outlined.Done,
-            color = if (trackingCount == 0) defaultActionButtonColor else MaterialTheme.colorScheme.primary,
-            onClick = onTrackingClicked,
-        )
-        if (onWebViewClicked != null) {
-            MangaActionButton(
-                title = stringResource(MR.strings.action_web_view),
-                icon = Icons.Outlined.Public,
-                color = MaterialTheme.colorScheme.primary, // KMK: defaultActionButtonColor
-                onClick = onWebViewClicked,
-                onLongClick = onWebViewLongClicked,
-            )
-        }
-        // SY -->
-        if (onMergeClicked != null) {
-            MangaActionButton(
-                title = stringResource(SYMR.strings.merge),
-                icon = Icons.AutoMirrored.Outlined.CallMerge,
-                color = MaterialTheme.colorScheme.primary, // KMK: defaultActionButtonColor
-                onClick = onMergeClicked,
-            )
-        }
-        // SY <--
-        if (duplicateCount > 0) {
-            MangaActionButton(
-                title = stringResource(KMR.strings.label_duplicate),
-                icon = Icons.Outlined.ContentCopy,
-                color = MaterialTheme.colorScheme.primary,
-                onClick = onDuplicateClicked,
-            )
-        }
-        // KMK <--
         }
     }
 }
@@ -387,92 +387,132 @@ fun ExpandableMangaDescription(
             val (expanded, onExpanded) = rememberSaveable {
                 mutableStateOf(defaultExpandState)
             }
-        val desc =
-            description.takeIf { !it.isNullOrBlank() } ?: stringResource(MR.strings.description_placeholder)
+            val desc =
+                description.takeIf { !it.isNullOrBlank() } ?: stringResource(MR.strings.description_placeholder)
 
-        MangaSummary(
-            description = desc,
-            expanded = expanded,
-            notes = notes,
-            onEditNotesClicked = onEditNotes,
-            modifier = Modifier
-                .padding(top = 8.dp)
-                .padding(horizontal = 16.dp)
-                .clickableNoIndication { onExpanded(!expanded) },
-        )
-        val descriptionTags = remember(description) {
-            eu.kanade.tachiyomi.util.MangaTitleParser.parseDescriptionTags(description)
-        }
-        val rawTags = tagsProvider() ?: emptyList()
-        val tags = remember(rawTags, descriptionTags) {
-            (rawTags + descriptionTags).distinct()
-        }
-        val extractedTagsSet = remember(descriptionTags, rawTags) {
-            descriptionTags.filterNot { rawTags.contains(it) }.toSet()
-        }
-        if (tags.isNotEmpty()) {
-            Box(
+            MangaSummary(
+                description = desc,
+                expanded = expanded,
+                notes = notes,
+                onEditNotesClicked = onEditNotes,
                 modifier = Modifier
                     .padding(top = 8.dp)
-                    .padding(vertical = 12.dp)
-                    .animateContentSize(animationSpec = spring())
-                    .fillMaxWidth(),
-            ) {
-                var showMenu by remember { mutableStateOf(false) }
-                var tagSelected by remember { mutableStateOf("") }
-                DropdownMenu(
-                    expanded = showMenu,
-                    onDismissRequest = { showMenu = false },
+                    .padding(horizontal = 16.dp)
+                    .clickableNoIndication { onExpanded(!expanded) },
+            )
+            val descriptionTags = remember(description) {
+                eu.kanade.tachiyomi.util.MangaTitleParser.parseDescriptionTags(description)
+            }
+            val rawTags = tagsProvider() ?: emptyList()
+            val tags = remember(rawTags, descriptionTags) {
+                (rawTags + descriptionTags).distinct()
+            }
+            val extractedTagsSet = remember(descriptionTags, rawTags) {
+                descriptionTags.filterNot { rawTags.contains(it) }.toSet()
+            }
+            if (tags.isNotEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 8.dp)
+                        .padding(vertical = 12.dp)
+                        .animateContentSize(animationSpec = spring())
+                        .fillMaxWidth(),
                 ) {
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(MR.strings.action_search)) },
-                        onClick = {
-                            onTagSearch(tagSelected)
-                            showMenu = false
-                        },
-                    )
-                    // SY -->
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(MR.strings.action_global_search)) },
-                        onClick = {
-                            doSearch(tagSelected, true)
-                            showMenu = false
-                        },
-                    )
-                    // SY <--
-                    DropdownMenuItem(
-                        text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
-                        onClick = {
-                            onCopyTagToClipboard(tagSelected)
-                            showMenu = false
-                        },
-                    )
-                }
-                if (expanded) {
-                    // SY -->
-                    if (searchMetadataChips != null) {
-                        NamespaceTags(
-                            tags = searchMetadataChips,
+                    var showMenu by remember { mutableStateOf(false) }
+                    var tagSelected by remember { mutableStateOf("") }
+                    DropdownMenu(
+                        expanded = showMenu,
+                        onDismissRequest = { showMenu = false },
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(MR.strings.action_search)) },
                             onClick = {
-                                if (onTagClick != null) {
-                                    onTagClick(it)
-                                } else {
-                                    tagSelected = it
-                                    showMenu = true
-                                }
+                                onTagSearch(tagSelected)
+                                showMenu = false
                             },
-                            // KMK -->
-                            pureDarkMode = pureDarkMode,
-                            onLongClick = onTagLongClick ?: onTagLongClickFallback,
-                            // KMK <--
                         )
-                    } else {
+                        // SY -->
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(MR.strings.action_global_search)) },
+                            onClick = {
+                                doSearch(tagSelected, true)
+                                showMenu = false
+                            },
+                        )
                         // SY <--
-                        FlowRow(
-                            modifier = Modifier.padding(horizontal = 16.dp),
+                        DropdownMenuItem(
+                            text = { Text(text = stringResource(MR.strings.action_copy_to_clipboard)) },
+                            onClick = {
+                                onCopyTagToClipboard(tagSelected)
+                                showMenu = false
+                            },
+                        )
+                    }
+                    if (expanded) {
+                        // SY -->
+                        if (searchMetadataChips != null) {
+                            NamespaceTags(
+                                tags = searchMetadataChips,
+                                onClick = {
+                                    if (onTagClick != null) {
+                                        onTagClick(it)
+                                    } else {
+                                        tagSelected = it
+                                        showMenu = true
+                                    }
+                                },
+                                // KMK -->
+                                pureDarkMode = pureDarkMode,
+                                onLongClick = onTagLongClick ?: onTagLongClickFallback,
+                                // KMK <--
+                            )
+                        } else {
+                            // SY <--
+                            FlowRow(
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+                            ) {
+                                tags.forEach { tagText ->
+                                    val isExtracted = extractedTagsSet.contains(tagText)
+                                    val isSelected = selectedTags.contains(tagText)
+                                    TagsChip(
+                                        modifier = DefaultTagChipModifier,
+                                        text = tagText,
+                                        onClick = {
+                                            if (onTagClick != null) {
+                                                onTagClick(tagText)
+                                            } else {
+                                                tagSelected = tagText
+                                                showMenu = true
+                                            }
+                                        },
+                                        onLongClick = {
+                                            if (onTagLongClick != null) {
+                                                onTagLongClick(tagText)
+                                            } else {
+                                                onTagLongClickFallback(tagText)
+                                            }
+                                        },
+                                        // KMK -->
+                                        borderM3 = if (isSelected) {
+                                            androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+                                        } else if (isExtracted) {
+                                            androidx.compose.foundation.BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary)
+                                        } else {
+                                            null
+                                        },
+                                        pureDarkMode = pureDarkMode,
+                                        // KMK <--
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = MaterialTheme.padding.medium),
                             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
                         ) {
-                            tags.forEach { tagText ->
+                            items(items = tags) { tagText ->
                                 val isExtracted = extractedTagsSet.contains(tagText)
                                 val isSelected = selectedTags.contains(tagText)
                                 TagsChip(
@@ -507,50 +547,10 @@ fun ExpandableMangaDescription(
                             }
                         }
                     }
-                } else {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = MaterialTheme.padding.medium),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                    ) {
-                        items(items = tags) { tagText ->
-                            val isExtracted = extractedTagsSet.contains(tagText)
-                            val isSelected = selectedTags.contains(tagText)
-                            TagsChip(
-                                modifier = DefaultTagChipModifier,
-                                text = tagText,
-                                onClick = {
-                                    if (onTagClick != null) {
-                                        onTagClick(tagText)
-                                    } else {
-                                        tagSelected = tagText
-                                        showMenu = true
-                                    }
-                                },
-                                onLongClick = {
-                                    if (onTagLongClick != null) {
-                                        onTagLongClick(tagText)
-                                    } else {
-                                        onTagLongClickFallback(tagText)
-                                    }
-                                },
-                                // KMK -->
-                                borderM3 = if (isSelected) {
-                                    androidx.compose.foundation.BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                                } else if (isExtracted) {
-                                    androidx.compose.foundation.BorderStroke(1.2.dp, MaterialTheme.colorScheme.primary)
-                                } else {
-                                    null
-                                },
-                                pureDarkMode = pureDarkMode,
-                                // KMK <--
-                            )
-                        }
-                    }
                 }
             }
         }
     }
-}
 }
 
 @Composable

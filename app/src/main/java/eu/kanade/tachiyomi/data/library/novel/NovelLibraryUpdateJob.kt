@@ -632,4 +632,3 @@ data class NovelLibraryUpdateFailure(
     val sourceName: String,
     val reason: String?,
 )
-

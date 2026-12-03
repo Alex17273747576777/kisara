@@ -9,8 +9,6 @@ import tachiyomi.domain.entries.anime.model.AnimeCover
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
-
-
 // TODO: move these into the domain model
 val Anime.downloadedFilter: TriState
     get() = when (downloadedFilterRaw) {

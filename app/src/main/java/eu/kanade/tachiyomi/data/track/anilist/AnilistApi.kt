@@ -8,15 +8,15 @@ import eu.kanade.tachiyomi.data.track.anilist.dto.ALAddMangaResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALAnime
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALCurrentUserResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALError
+import eu.kanade.tachiyomi.data.track.anilist.dto.ALFilterMetadataResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALGenreCollectionResult
+import eu.kanade.tachiyomi.data.track.anilist.dto.ALHomeSection
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALIdSearchResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALMangaMetadata
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALOAuth
-import eu.kanade.tachiyomi.data.track.anilist.dto.ALSearchResult
-import eu.kanade.tachiyomi.data.track.anilist.dto.ALFilterMetadataResult
-import eu.kanade.tachiyomi.data.track.anilist.dto.ALHomeSection
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALPaginatedSearchResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALSearchItem
+import eu.kanade.tachiyomi.data.track.anilist.dto.ALSearchResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALStudioNode
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALStudioSearchResult
 import eu.kanade.tachiyomi.data.track.anilist.dto.ALUserAnime
@@ -1007,17 +1007,20 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
             val sb = StringBuilder("query {\n")
 
             fun addSection(alias: String, filters: String) {
-                sb.append("""
+                sb.append(
+                    """
                     $alias: Page(page: 1, perPage: 15) {
                         media($filters) {
                             $mediaFragment
                         }
                     }
-                """.trimIndent()).append("\n")
+                    """.trimIndent(),
+                ).append("\n")
             }
 
             fun addRecSection(alias: String, sort: String) {
-                sb.append("""
+                sb.append(
+                    """
                     $alias: Page(page: 1, perPage: 15) {
                         recommendations(sort: $sort) {
                             mediaRecommendation {
@@ -1025,7 +1028,8 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                             }
                         }
                     }
-                """.trimIndent()).append("\n")
+                    """.trimIndent(),
+                ).append("\n")
             }
 
             if (isAll || "trending" in enabledSections) addSection("trendingMedia", "$baseFilter, sort: TRENDING_DESC")
@@ -1136,9 +1140,9 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                     }
                 }
             """.trimIndent()
-            
+
             val payload = buildJsonObject { put("query", query) }
-            
+
             with(json) {
                 client.newCall(POST(API_URL, body = payload.toString().toRequestBody(jsonMime)))
                     .awaitSuccess()
@@ -1176,9 +1180,9 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                   }
                 }
             """.trimIndent()
-            
+
             val payload = buildJsonObject { put("query", query) }
-            
+
             with(json) {
                 authClient.newCall(POST(API_URL, body = payload.toString().toRequestBody(jsonMime)))
                     .awaitSuccess()
@@ -1199,7 +1203,7 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
         year: Int?,
         isAdult: Boolean?,
         page: Int,
-        perPage: Int
+        perPage: Int,
     ): ALPaginatedSearchResult {
         return withIOContext {
             val query = $$"""
@@ -1225,7 +1229,7 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                     }
                 }
             """.trimIndent()
-            
+
             val payload = buildJsonObject {
                 put("query", query)
                 putJsonObject("variables") {
@@ -1248,7 +1252,7 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                     if (isAdult != null) put("isAdult", isAdult)
                 }
             }
-            
+
             with(json) {
                 client.newCall(POST(API_URL, body = payload.toString().toRequestBody(jsonMime)))
                     .awaitSuccess()
@@ -1292,7 +1296,7 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                     }
                 }
             """.trimIndent()
-            
+
             val payload = buildJsonObject {
                 put("query", query)
                 putJsonObject("variables") {
@@ -1300,7 +1304,7 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
                     put("type", type)
                 }
             }
-            
+
             with(json) {
                 authClient.newCall(POST(API_URL, body = payload.toString().toRequestBody(jsonMime)))
                     .awaitSuccess()

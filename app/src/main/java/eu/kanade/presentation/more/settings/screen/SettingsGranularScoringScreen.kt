@@ -238,7 +238,15 @@ class SettingsGranularScoringScreen : Screen {
             AlertDialog(
                 onDismissRequest = { editingTemplate = null },
                 title = {
-                    Text(if (isBuiltin) "View Template: ${currentTmpl.name}" else if (isCreatingNew) "New Template" else "Edit Template")
+                    Text(
+                        if (isBuiltin) {
+                            "View Template: ${currentTmpl.name}"
+                        } else if (isCreatingNew) {
+                            "New Template"
+                        } else {
+                            "Edit Template"
+                        },
+                    )
                 },
                 text = {
                     Column(

@@ -8,9 +8,9 @@ import eu.kanade.tachiyomi.source.online.all.Pururin
 import eu.kanade.tachiyomi.source.online.english.EightMuses
 import exh.source.EH_SOURCE_ID
 import exh.source.EXH_SOURCE_ID
-import exh.source.LIBRARY_UPDATE_EXCLUDED_SOURCES
 import exh.source.PURURIN_SOURCE_ID
 import exh.source.lanraragiSourceIds
+import exh.source.libraryUpdateExcludedSources
 import exh.source.mangaDexSourceIds
 import exh.source.metadataDelegatedSourceIds
 import exh.source.nHentaiSourceIds
@@ -57,7 +57,7 @@ fun handleSourceLibrary() {
         .map { it.value.sourceId }
         .sorted()
 
-    LIBRARY_UPDATE_EXCLUDED_SOURCES = listOf(
+    libraryUpdateExcludedSources = listOf(
         EH_SOURCE_ID,
         EXH_SOURCE_ID,
         PURURIN_SOURCE_ID,

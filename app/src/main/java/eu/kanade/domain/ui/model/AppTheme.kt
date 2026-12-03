@@ -46,4 +46,3 @@ enum class AppTheme(val titleRes: StringResource?) {
 
 val AppTheme.isAuroraStyle: Boolean
     get() = true
-

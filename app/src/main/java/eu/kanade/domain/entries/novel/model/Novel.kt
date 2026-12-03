@@ -8,8 +8,6 @@ import tachiyomi.domain.entries.novel.model.NovelCover
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
-
-
 fun Novel.toSNovel(): SNovel = SNovel.create().also {
     it.url = url
     it.title = title

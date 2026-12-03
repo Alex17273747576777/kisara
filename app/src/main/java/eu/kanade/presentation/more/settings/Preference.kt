@@ -176,12 +176,23 @@ sealed class Preference {
             override val onValueChanged: suspend (value: String) -> Boolean = { value ->
                 if (fileName != null) {
                     val storageManager: tachiyomi.domain.storage.service.StorageManager = uy.kohesive.injekt.Injekt.get()
-                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R && android.os.Environment.isExternalStorageManager()) {
-                        val inputFile = storageManager.getMPVConfigDirectory()
-                            ?.createFile(fileName)
+                    // El directorio de configuración de MPV es un UniFile de SAF (ver
+                    // StorageManager.getMPVConfigDirectory -> baseDir, resuelto desde una URI de
+                    // árbol), y escribir por SAF no requiere MANAGE_EXTERNAL_STORAGE. Ese permiso
+                    // solo se solicita cuando el dispositivo no tiene selector de documentos
+                    // (StorageManager.allowAccessStorage), así que en un Android normal
+                    // isExternalStorageManager() es falso para siempre: la condición anterior nunca
+                    // se cumplía, no se escribía nada y aun así se devolvía true sin avisar.
+                    // Ahora se intenta siempre y el valor se guarda solo si la escritura funcionó.
+                    val inputFile = storageManager.getMPVConfigDirectory()
+                        ?.createFile(fileName)
+                    val escrito = runCatching {
                         inputFile?.openOutputStream()?.bufferedWriter()?.use { writer ->
                             writer.write(value)
                         }
+                        inputFile != null
+                    }.getOrDefault(false)
+                    if (escrito) {
                         preference.set(value)
                     }
                 }

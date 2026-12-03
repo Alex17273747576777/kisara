@@ -5,9 +5,9 @@ import eu.kanade.domain.items.novelchapter.model.copyFromSNovelChapter
 import eu.kanade.tachiyomi.novelsource.NovelSource
 import eu.kanade.tachiyomi.novelsource.model.SNovelChapter
 import tachiyomi.data.chapter.ChapterSanitizer
+import tachiyomi.domain.chapter.service.ChapterRecognition
 import tachiyomi.domain.entries.novel.model.Novel
 import tachiyomi.domain.entries.novel.model.NovelUpdate
-import tachiyomi.domain.chapter.service.ChapterRecognition
 import tachiyomi.domain.items.novelchapter.interactor.ShouldUpdateDbNovelChapter
 import tachiyomi.domain.items.novelchapter.model.NoChaptersException
 import tachiyomi.domain.items.novelchapter.model.NovelChapter

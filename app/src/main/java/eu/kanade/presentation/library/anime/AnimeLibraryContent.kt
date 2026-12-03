@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
@@ -42,9 +43,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import kotlinx.collections.immutable.toImmutableList
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,9 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.runtime.collectAsState
-import tachiyomi.presentation.core.util.collectAsState
 import eu.kanade.presentation.category.visualName
 import eu.kanade.presentation.components.cards.KisaraNormalCard
 import eu.kanade.presentation.components.cards.NormalCardStyle
@@ -73,9 +71,8 @@ import eu.kanade.presentation.library.components.LanguageBadge
 import eu.kanade.presentation.library.components.LibraryTabs
 import eu.kanade.presentation.library.components.UncensoredBadge
 import eu.kanade.presentation.library.components.UnviewedBadge
-import uy.kohesive.injekt.Injekt
-import uy.kohesive.injekt.api.get
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.launch
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.entries.anime.model.asAnimeCover
@@ -84,7 +81,10 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.screens.EmptyScreen
 import tachiyomi.presentation.core.screens.EmptyScreenAction
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.plus
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 @Composable
 fun AnimeLibraryContent(
@@ -338,7 +338,8 @@ fun AnimeLibraryContent(
                         }
                     }
                     LibraryDisplayMode.ComfortableGrid,
-                    LibraryDisplayMode.ComfortableGridPanorama -> {
+                    LibraryDisplayMode.ComfortableGridPanorama,
+                    -> {
                         val gridColumns = if (columns == 0) GridCells.Adaptive(128.dp) else GridCells.Fixed(columns)
                         LazyVerticalGrid(
                             columns = gridColumns,
@@ -362,7 +363,8 @@ fun AnimeLibraryContent(
                         }
                     }
                     LibraryDisplayMode.CompactGrid,
-                    LibraryDisplayMode.CoverOnlyGrid -> {
+                    LibraryDisplayMode.CoverOnlyGrid,
+                    -> {
                         val gridColumns = if (columns == 0) GridCells.Adaptive(100.dp) else GridCells.Fixed(columns)
                         LazyVerticalGrid(
                             columns = gridColumns,

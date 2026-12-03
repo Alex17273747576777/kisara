@@ -455,4 +455,3 @@ class GetEntrySimilarTitles(
             .trim()
     }
 }
-

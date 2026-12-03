@@ -778,7 +778,11 @@ class NovelScreenModel(
         suggestionsJob?.cancel()
         suggestionsJob = screenModelScope.launchIO {
             updateSuccessState { it.copy(suggestions = eu.kanade.tachiyomi.data.suggestions.SuggestionState.Loading) }
-            val tracks = try { getTracks.await(novel.id) } catch (_: Exception) { emptyList<tachiyomi.domain.track.novel.model.NovelTrack>() }
+            val tracks = try {
+                getTracks.await(novel.id)
+            } catch (_: Exception) {
+                emptyList<tachiyomi.domain.track.novel.model.NovelTrack>()
+            }
             val alTrack = tracks.find { it.trackerId == eu.kanade.tachiyomi.data.track.TrackerManager.ANILIST && it.remoteId > 0 }
             val items = getEntrySimilarTitles.fetchNovelSuggestions(novel, alTrack?.remoteId)
             updateSuccessState {
@@ -2700,10 +2704,16 @@ class NovelScreenModel(
                                     ?: fallbackResults.firstOrNull()
                                 if (fallbackMatch != null) {
                                     fallbackTracker.searchById(fallbackMatch.remote_id.toString())
-                                } else null
-                            } else null
+                                } else {
+                                    null
+                                }
+                            } else {
+                                null
+                            }
                         }
-                    } else null
+                    } else {
+                        null
+                    }
                 }
             } catch (e: Exception) {
                 logcat(LogPriority.WARN, e) { "Failed fetching tracker details for novel $novelId" }

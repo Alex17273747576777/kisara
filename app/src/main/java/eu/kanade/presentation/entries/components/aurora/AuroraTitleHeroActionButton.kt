@@ -48,7 +48,8 @@ import tachiyomi.presentation.core.i18n.stringResource
 
 internal enum class AuroraTitleHeroCtaMode {
     Aurora,
-    Classic;
+    Classic,
+    ;
 
     companion object {
         fun fromKey(key: String): AuroraTitleHeroCtaMode = entries.firstOrNull { it.name.equals(key, true) } ?: Aurora

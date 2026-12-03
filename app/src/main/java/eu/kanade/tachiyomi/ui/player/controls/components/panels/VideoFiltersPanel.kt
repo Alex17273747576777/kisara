@@ -220,9 +220,9 @@ private fun ShadersTabContent(
                 ) {
                     val presets = listOf(
                         Anime4KShaderPreset.Off to "Off",
-                        Anime4KShaderPreset.ModeA_Balanced to "Mode A",
-                        Anime4KShaderPreset.ModeB_Balanced to "Mode B",
-                        Anime4KShaderPreset.ModeC_Balanced to "Mode C",
+                        Anime4KShaderPreset.ModeABalanced to "Mode A",
+                        Anime4KShaderPreset.ModeBBalanced to "Mode B",
+                        Anime4KShaderPreset.ModeCBalanced to "Mode C",
                     )
                     presets.forEach { (preset, label) ->
                         val isSelected = anime4kPreset == preset
@@ -270,7 +270,7 @@ private fun ShadersTabContent(
             SliderItem(
                 label = stringResource(KMR.strings.player_shader_cas),
                 value = casSharpening,
-                valueText = "${casSharpening}%",
+                valueText = "$casSharpening%",
                 onChange = {
                     decoderPreferences.casSharpening().set(it)
                     applyCasSharpening(it)
@@ -447,7 +447,7 @@ private fun DebandEffectsTabContent(
             SliderItem(
                 label = stringResource(KMR.strings.player_warm_tint),
                 value = warmTint,
-                valueText = "${warmTint}%",
+                valueText = "$warmTint%",
                 onChange = {
                     decoderPreferences.warmNightLightFilter().set(it)
                 },

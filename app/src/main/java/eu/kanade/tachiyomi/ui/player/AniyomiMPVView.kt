@@ -25,12 +25,12 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.ui.player.controls.components.panels.toColorHexString
-import eu.kanade.tachiyomi.util.system.DeviceTierManager
 import eu.kanade.tachiyomi.ui.player.settings.AdvancedPlayerPreferences
 import eu.kanade.tachiyomi.ui.player.settings.AudioPreferences
 import eu.kanade.tachiyomi.ui.player.settings.DecoderPreferences
 import eu.kanade.tachiyomi.ui.player.settings.PlayerPreferences
 import eu.kanade.tachiyomi.ui.player.settings.SubtitlePreferences
+import eu.kanade.tachiyomi.util.system.DeviceTierManager
 import `is`.xyz.mpv.BaseMPVView
 import `is`.xyz.mpv.KeyMapping
 import `is`.xyz.mpv.MPVLib
@@ -339,12 +339,12 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet) : BaseMPVView(c
             decoderPreferences.anime4kQuality().set("BALANCED")
             if (currentPreset == Anime4KShaderPreset.Quality) {
                 decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.Balanced)
-            } else if (currentPreset == Anime4KShaderPreset.ModeA_High) {
-                decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.ModeA_Balanced)
-            } else if (currentPreset == Anime4KShaderPreset.ModeB_High) {
-                decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.ModeB_Balanced)
-            } else if (currentPreset == Anime4KShaderPreset.ModeC_High) {
-                decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.ModeC_Balanced)
+            } else if (currentPreset == Anime4KShaderPreset.ModeAHigh) {
+                decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.ModeABalanced)
+            } else if (currentPreset == Anime4KShaderPreset.ModeBHigh) {
+                decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.ModeBBalanced)
+            } else if (currentPreset == Anime4KShaderPreset.ModeCHigh) {
+                decoderPreferences.anime4kShaderPreset().set(Anime4KShaderPreset.ModeCBalanced)
             }
             applyAnime4K(decoderPreferences, anime4kManager)
             isAdaptiveDowngraded = true
@@ -385,4 +385,3 @@ class AniyomiMPVView(context: Context, attributes: AttributeSet) : BaseMPVView(c
         MPVLib.setOptionString("demuxer-max-back-bytes", "$currentMaxBackBytes")
     }
 }
-

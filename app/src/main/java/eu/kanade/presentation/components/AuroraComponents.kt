@@ -2085,4 +2085,3 @@ fun auroraMenuRimLightBrush(colors: eu.kanade.presentation.theme.AuroraColors): 
         .toTypedArray()
     return Brush.verticalGradient(colorStops = stops)
 }
-

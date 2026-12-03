@@ -129,7 +129,13 @@ class AnimeScheduleScreenModel(
                     val days = diff / 86400
                     val hours = (diff % 86400) / 3600
                     val mins = (diff % 3600) / 60
-                    if (days > 0) "${days}d ${hours}h" else if (hours > 0) "${hours}h ${mins}m" else "${mins}m"
+                    if (days > 0) {
+                        "${days}d ${hours}h"
+                    } else if (hours > 0) {
+                        "${hours}h ${mins}m"
+                    } else {
+                        "${mins}m"
+                    }
                 }
 
                 AiringScheduleCardData(

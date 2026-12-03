@@ -1,5 +1,7 @@
 package eu.kanade.presentation.library.components
 
+// KMK -->
+// KMK <--
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,16 +20,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-// KMK -->
 import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
-import androidx.compose.ui.platform.LocalContext
-// KMK <--
 import tachiyomi.domain.entries.anime.model.AnimeCover
 import tachiyomi.presentation.core.components.BadgeGroup
 

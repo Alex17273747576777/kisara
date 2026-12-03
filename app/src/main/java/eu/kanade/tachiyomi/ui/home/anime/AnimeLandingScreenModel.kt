@@ -29,10 +29,10 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
-import tachiyomi.core.common.util.lang.launchIO
-import tachiyomi.core.common.util.system.logcat
 import tachiyomi.core.common.preference.CheckboxState
 import tachiyomi.core.common.preference.mapAsCheckboxState
+import tachiyomi.core.common.util.lang.launchIO
+import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.category.anime.interactor.CreateAnimeCategoryWithName
 import tachiyomi.domain.category.anime.interactor.GetAnimeCategories
 import tachiyomi.domain.category.anime.interactor.SetAnimeCategories
@@ -179,9 +179,11 @@ class AnimeLandingScreenModel(
                         }
                     }
                     val batch = jobs.awaitAll().flatten()
-                    suggestions.addAll(batch.filterNot { 
-                        it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
-                    })
+                    suggestions.addAll(
+                        batch.filterNot {
+                            it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
+                        },
+                    )
                 }
 
                 if (suggestions.isEmpty()) {
@@ -197,9 +199,11 @@ class AnimeLandingScreenModel(
                         }
                     }
                     val batch = jobs.awaitAll().flatten()
-                    suggestions.addAll(batch.filterNot { 
-                        it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
-                    })
+                    suggestions.addAll(
+                        batch.filterNot {
+                            it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
+                        },
+                    )
                 }
 
                 val finalSpotlight = suggestions.distinctBy { it.id }.shuffled().take(10)
@@ -352,8 +356,8 @@ class AnimeLandingScreenModel(
                             }
 
                             val combined = (itemsFromTags + latestDomain)
-                                .filterNot { 
-                                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
+                                .filterNot {
+                                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
                                 }
                                 .distinctBy { it.id }
                             combined.map { localAnime ->

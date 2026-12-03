@@ -30,10 +30,10 @@ import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.size.Size
 import eu.kanade.presentation.components.DropdownMenu
-import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.entries.components.aurora.AuroraPosterActionPanel
 import eu.kanade.presentation.entries.components.aurora.AuroraPosterDialog
 import eu.kanade.presentation.entries.components.aurora.AuroraZoomablePoster
+import eu.kanade.presentation.manga.EditCoverAction
 import eu.kanade.presentation.novel.buildNovelCoverImageRequest
 import eu.kanade.tachiyomi.ui.reader.viewer.ReaderPageImageView
 import tachiyomi.domain.entries.novel.model.Novel

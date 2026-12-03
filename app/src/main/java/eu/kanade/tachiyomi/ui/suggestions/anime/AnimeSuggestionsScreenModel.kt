@@ -94,8 +94,8 @@ class AnimeSuggestionsScreenModel(
                     }
                 }
                 val batch = jobs.awaitAll().flatten()
-                val unadded = batch.filterNot { 
-                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
+                val unadded = batch.filterNot {
+                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
                 }
                 val filteredOut = batch.size - unadded.size
                 if (filteredOut > 0) {
@@ -140,8 +140,8 @@ class AnimeSuggestionsScreenModel(
                     }
                 }
                 val batch = jobs.awaitAll().flatten()
-                val unadded = batch.filterNot { 
-                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
+                val unadded = batch.filterNot {
+                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
                 }
                 suggestions.addAll(unadded)
             }

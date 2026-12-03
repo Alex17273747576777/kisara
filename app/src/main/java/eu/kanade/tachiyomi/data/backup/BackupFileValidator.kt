@@ -44,9 +44,11 @@ class BackupFileValidator(
             .distinct()
             .sorted()
 
-        val allTrackers = (backup.backupManga.flatMap { it.tracking } +
-            backup.backupAnime.flatMap { it.tracking } +
-            backup.backupNovel.flatMap { it.tracking })
+        val allTrackers = (
+            backup.backupManga.flatMap { it.tracking } +
+                backup.backupAnime.flatMap { it.tracking } +
+                backup.backupNovel.flatMap { it.tracking }
+            )
             .map { it.syncId }
             .distinct()
         val missingTrackers = allTrackers

@@ -72,9 +72,11 @@ class NovelSuggestionsScreenModel(
                 }
                 val batch = jobs.awaitAll().flatten()
                 synchronized(suggestions) {
-                    suggestions.addAll(batch.filterNot { 
-                        it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
-                    })
+                    suggestions.addAll(
+                        batch.filterNot {
+                            it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
+                        },
+                    )
                 }
             }
 
@@ -92,9 +94,11 @@ class NovelSuggestionsScreenModel(
                     }
                 }
                 val batch = jobs.awaitAll().flatten()
-                suggestions.addAll(batch.filterNot { 
-                    it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim()) 
-                })
+                suggestions.addAll(
+                    batch.filterNot {
+                        it.favorite || favoriteIds.contains(it.id) || favoriteUrls.contains(it.url) || favoriteTitles.contains(it.title.lowercase().trim())
+                    },
+                )
             }
 
             val finalSuggestions = suggestions.distinctBy { it.url }.shuffled().take(40)

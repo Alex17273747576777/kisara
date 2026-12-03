@@ -1,9 +1,9 @@
 package tachiyomi.domain.manga.interactor
 
-import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
 import tachiyomi.domain.manga.model.MangaExternalMetadata
 import tachiyomi.domain.manga.repository.MangaExternalMetadataRepository
+import java.util.concurrent.ConcurrentHashMap
 
 class GetMangaExternalMetadata(
     private val repository: MangaExternalMetadataRepository,
@@ -37,4 +37,3 @@ class GetMangaExternalMetadata(
         repository.deleteByMangaId(mangaId)
     }
 }
-

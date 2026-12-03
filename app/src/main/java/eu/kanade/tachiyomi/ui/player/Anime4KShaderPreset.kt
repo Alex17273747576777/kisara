@@ -23,62 +23,62 @@ enum class Anime4KShaderPreset(
         Anime4KManager.Mode.A,
         Anime4KManager.Quality.HIGH,
     ),
-    ModeA_Fast(
+    ModeAFast(
         KMR.strings.pref_anime4k_mode_a,
         Anime4KManager.Mode.A,
         Anime4KManager.Quality.FAST,
     ),
-    ModeA_Balanced(
+    ModeABalanced(
         KMR.strings.pref_anime4k_mode_a,
         Anime4KManager.Mode.A,
         Anime4KManager.Quality.BALANCED,
     ),
-    ModeA_High(
+    ModeAHigh(
         KMR.strings.pref_anime4k_mode_a,
         Anime4KManager.Mode.A,
         Anime4KManager.Quality.HIGH,
     ),
-    ModeB_Fast(
+    ModeBFast(
         KMR.strings.pref_anime4k_mode_b,
         Anime4KManager.Mode.B,
         Anime4KManager.Quality.FAST,
     ),
-    ModeB_Balanced(
+    ModeBBalanced(
         KMR.strings.pref_anime4k_mode_b,
         Anime4KManager.Mode.B,
         Anime4KManager.Quality.BALANCED,
     ),
-    ModeB_High(
+    ModeBHigh(
         KMR.strings.pref_anime4k_mode_b,
         Anime4KManager.Mode.B,
         Anime4KManager.Quality.HIGH,
     ),
-    ModeC_Fast(
+    ModeCFast(
         KMR.strings.pref_anime4k_mode_c,
         Anime4KManager.Mode.C,
         Anime4KManager.Quality.FAST,
     ),
-    ModeC_Balanced(
+    ModeCBalanced(
         KMR.strings.pref_anime4k_mode_c,
         Anime4KManager.Mode.C,
         Anime4KManager.Quality.BALANCED,
     ),
-    ModeC_High(
+    ModeCHigh(
         KMR.strings.pref_anime4k_mode_c,
         Anime4KManager.Mode.C,
         Anime4KManager.Quality.HIGH,
     ),
-    ModeAA_High(
+    ModeAAHigh(
         KMR.strings.pref_anime4k_mode_a_plus,
         Anime4KManager.Mode.A_PLUS,
         Anime4KManager.Quality.HIGH,
     ),
-    ModeBB_High(
+    ModeBBHigh(
         KMR.strings.pref_anime4k_mode_b_plus,
         Anime4KManager.Mode.B_PLUS,
         Anime4KManager.Quality.HIGH,
     ),
-    ModeCA_High(
+    ModeCAHigh(
         KMR.strings.pref_anime4k_mode_c_plus,
         Anime4KManager.Mode.C_PLUS,
         Anime4KManager.Quality.HIGH,

@@ -1,7 +1,7 @@
 package eu.kanade.domain.track.novel.model
 
-import eu.kanade.tachiyomi.data.database.models.Track as DbTrack
 import tachiyomi.domain.track.novel.model.NovelTrack
+import eu.kanade.tachiyomi.data.database.models.Track as DbTrack
 
 fun DbTrack.toNovelTrack(idRequired: Boolean = true): NovelTrack? {
     val trackId = id ?: if (!idRequired) -1 else return null

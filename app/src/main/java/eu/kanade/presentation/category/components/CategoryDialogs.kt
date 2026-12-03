@@ -628,7 +628,9 @@ fun ChangeCategoryDialog(
                         val result = createAnimeCat.await(name, parentId)
                         if (result is CreateAnimeCategoryWithName.Result.Success) {
                             result.category
-                        } else null
+                        } else {
+                            null
+                        }
                     }
                     novel != null -> {
                         val createNovelCat = Injekt.get<CreateNovelCategoryWithName>()
@@ -642,14 +644,18 @@ fun ChangeCategoryDialog(
                                 parentId = parentId,
                                 hidden = false,
                             )
-                        } else null
+                        } else {
+                            null
+                        }
                     }
                     else -> {
                         val createMangaCat = Injekt.get<CreateCategoryWithName>()
                         val result = createMangaCat.await(name, parentId)
                         if (result is CreateCategoryWithName.Result.Success) {
                             result.category
-                        } else null
+                        } else {
+                            null
+                        }
                     }
                 }
                 if (newCategory != null) {
@@ -1126,7 +1132,9 @@ fun ChangeCategoryDialog(
                                                                 val result = createAnimeCat.await(tag)
                                                                 if (result is CreateAnimeCategoryWithName.Result.Success) {
                                                                     result.category
-                                                                } else null
+                                                                } else {
+                                                                    null
+                                                                }
                                                             }
                                                             novel != null -> {
                                                                 val createNovelCat = Injekt.get<CreateNovelCategoryWithName>()
@@ -1140,13 +1148,17 @@ fun ChangeCategoryDialog(
                                                                         parentId = null,
                                                                         hidden = false,
                                                                     )
-                                                                } else null
+                                                                } else {
+                                                                    null
+                                                                }
                                                             }
                                                             else -> {
                                                                 val result = createCategoryWithName.await(tag)
                                                                 if (result is CreateCategoryWithName.Result.Success) {
                                                                     result.category
-                                                                } else null
+                                                                } else {
+                                                                    null
+                                                                }
                                                             }
                                                         }
                                                         if (newCat != null) {

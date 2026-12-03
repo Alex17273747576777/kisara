@@ -138,4 +138,3 @@ fun EntryBottomActionMenu(
 fun normalizeAuroraGlobalSearchQuery(title: String): String {
     return title.trim().takeIf { it.isNotBlank() } ?: ""
 }
-
