@@ -45,9 +45,42 @@ captura() {
   echo "  -> $1 ($(stat -c%s "$OUT/$1.png" 2>/dev/null || echo 0) B)"
 }
 
-echo "== primer arranque: asistente inicial"
+echo "== preparando el almacenamiento sin pasar por el selector del sistema"
+adb shell appops set "$PKG" MANAGE_EXTERNAL_STORAGE allow >/dev/null 2>&1
+adb shell mkdir -p /sdcard/Kisara >/dev/null 2>&1
+
+echo "== primer arranque: asistente inicial (se captura tal cual)"
 adb shell am start -W -n "$PKG/eu.kanade.tachiyomi.ui.main.MainActivity" >/dev/null 2>&1
 captura 01-asistente-tema 10
+
+echo "== el asistente exige carpeta por SAF: se salta por el APK depurable (run-as)"
+# 1) dejar constancia de lo que el asistente guarda, para no adivinar a ciegas
+adb shell run-as "$PKG" sh -c 'ls -la shared_prefs 2>/dev/null; ls -la files 2>/dev/null; ls -la files/datastore 2>/dev/null' \
+  > "$OUT/prefs-antes.txt" 2>&1
+adb shell run-as "$PKG" sh -c 'for f in shared_prefs/*.xml; do echo "--- $f"; cat "$f"; done' \
+  >> "$OUT/prefs-antes.txt" 2>&1
+
+# 2) marcar el asistente como completado y apuntar al almacenamiento creado
+adb shell run-as "$PKG" sh -c '
+  for f in shared_prefs/*.xml; do
+    sed -i -E "s/(name=\"[^\"]*(onboard|setup|welcome|completed)[^\"]*\"[^>]*value=\")false/\1true/g" "$f"
+    sed -i -E "s#(name=\"[^\"]*(storage|directory|uri)[^\"]*\"[^>]*value=\")\"/sdcard/Kisara\"#\1file:///sdcard/Kisara\"#g" "$f"
+  done' >/dev/null 2>&1
+adb shell run-as "$PKG" sh -c 'for f in shared_prefs/*.xml; do echo "--- $f"; cat "$f"; done' \
+  > "$OUT/prefs-despues.txt" 2>&1
+
+adb shell am force-stop "$PKG" >/dev/null 2>&1
+adb shell am start -W -n "$PKG/eu.kanade.tachiyomi.ui.main.MainActivity" >/dev/null 2>&1
+captura 01b-tras-saltar-asistente 10
+if [ "$(stat -c%s "$OUT/01b-tras-saltar-asistente.png")" = "$(stat -c%s "$OUT/01-asistente-tema.png")" ]; then
+  echo "  aviso: sigue en el asistente; se atravesara pulsando por texto"
+  tap_texto "Next"; captura 02-asistente-almacenamiento 5
+  tap_texto "Select a folder"; esperar 4
+  tap_texto "USE THIS FOLDER"; tap_texto "Use this folder"; esperar 2
+  tap_texto "ALLOW"; tap_texto "Allow"; esperar 4
+  tap_texto "Next"; captura 03-asistente-final 5
+  tap_texto "Next"; tap_texto "Finish"; tap_texto "Done"; esperar 6
+fi
 
 echo "== atravesando el asistente (tema -> almacenamiento -> permiso -> fin)"
 tap_texto "Next";                    captura 02-asistente-almacenamiento 5
