@@ -525,6 +525,22 @@ class PlayerActivity : BaseActivity() {
             }
         }
 
+        // Los ficheros que el usuario edita en Ajustes > Reproductor avanzado viven en
+        // <carpeta>/mpv-config/ (StorageManager.getMPVConfigDirectory), pero el reproductor lee de
+        // filesDir/mpv (unos doce renglones más arriba). Sin esta copia, editar mpv.conf o input.conf
+        // no cambiaba nada al reproducir: el ajuste se guardaba y no llegaba nunca.
+        // Se copian DESPUÉS de escribir los valores por defecto, para que lo escrito por el usuario gane.
+        if (advancedPlayerPreferences.mpvUserFiles().get()) {
+            storageManager.getMPVConfigDirectory()?.listFiles()?.forEach { file ->
+                if (file.name == null) return@forEach
+                if (file.name != "mpv.conf" && file.name != "input.conf") return@forEach
+                val outFile = mpvDir.createFile(file.name) ?: return@forEach
+                file.openInputStream().use { entrada ->
+                    outFile.openOutputStream().use { salida -> entrada.copyTo(salida) }
+                }
+            }
+        }
+
         // Copy over the bridge file
         try {
             val luaFile = scriptsDir()?.createFile("aniyomi.lua")
