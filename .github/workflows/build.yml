@@ -7,6 +7,12 @@ on:
       - master
     tags:
       - 'v*'
+  # Los PR no ejecutaban nada: el CI sólo corría al fusionar a main, donde ya es tarde para avisar.
+  # Se añade el disparador y los pasos de firma/publicación se saltan en PR (ver `if` más abajo).
+  pull_request:
+    branches:
+      - main
+      - master
   workflow_dispatch:
 
 concurrency:
